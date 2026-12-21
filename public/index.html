@@ -563,6 +563,16 @@ label>input,label>select,label>textarea{margin-top:6px}
 #sipChart{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 #sipChart svg{width:100%;height:auto;display:block;overflow:visible}
 #sipChartTip{min-height:1.4em;margin:6px 0 0;font-size:13px;color:var(--accent);font-weight:600}
+@keyframes obViewIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes obPopIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+#home article,#toolsPanel>div:not([hidden]),#overview:not([hidden]){animation:obViewIn .28s cubic-bezier(.22,1,.36,1)}
+dialog[open]{animation:obPopIn .24s cubic-bezier(.22,1,.36,1)}
+.button,#home button,#rail button,.sipStats>div,.tiers>div,.preference,#portfolio .position{transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .22s ease,border-color .22s ease,box-shadow .22s ease}
+.button:active,#home button:active,#rail button:active{transform:scale(.97)}
+.preference:hover,.sipStats>div:hover,.tiers>div:hover,#portfolio .position:hover{border-color:var(--accent);box-shadow:0 12px 28px -16px #596de655;transform:translateY(-1px)}
+#rail{transition:transform .28s cubic-bezier(.22,1,.36,1)}
+#shade:not([hidden]){animation:obFade .2s ease}
+@keyframes obFade{from{opacity:0}to{opacity:1}}
 </style></head><body data-account="preview" data-expiry="0"><div id=launch aria-hidden="true"><div class=halo><svg class="bellMark" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 10a3 3 0 0 1 6 0v3M10 47c12-12 0-34 22-34s10 22 22 34Z" fill="currentColor" fill-opacity=".14"/><path d="M26 53q6 9 12 0M22 36l7-7 5 4 8-10M7 26q1-7 6-12M57 26q-1-7-6-12"/></svg></div><b>Opening <em>Bell.</em></b><small>Follow the market. Know your holdings.</small></div><a id=skipSearch href="#symbol">Skip to stock search</a>
 <dialog id=welcomeBox aria-labelledby=welcomeHeading>
 <div class=welcomeIcon><svg class="bellMark" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 10a3 3 0 0 1 6 0v3M10 47c12-12 0-34 22-34s10 22 22 34Z" fill="currentColor" fill-opacity=".14"/><path d="M26 53q6 9 12 0M22 36l7-7 5 4 8-10M7 26q1-7 6-12M57 26q-1-7-6-12"/></svg></div>
