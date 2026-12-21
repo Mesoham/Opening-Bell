@@ -1,0 +1,1 @@
+{"outputDirectory":"public","rewrites":[{"source":"/quotes","destination":"/api/quotes"}]}
