@@ -1396,7 +1396,7 @@ function navigate(view,scroll=true){
   inform('Comparing '+duelPair.join(' and ')+'. Check the date and matched closing time.')
  }
  home.classList?.toggle('duelMode',view==='duel')
- home.classList?.toggle('settingsMode',['feeds','blog','sipCalc'].includes(view))
+ home.classList?.toggle('settingsMode',['feeds','blog','sipCalc','alerts','risk','portfolio','manage','movers'].includes(view))
  if(view==='portfolio')renderPortfolio()
  else closePf()
  home.classList?.toggle('portfolioMode',view==='portfolio')
