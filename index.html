@@ -743,15 +743,20 @@ label>input,label>select,label>textarea{margin-top:6px}
 <div class=preference><h4>Market data</h4>
 <p>Yahoo Finance streams may be delayed or unavailable. Five-minute reports use completed Yahoo bars independently of the quote stream.</p>
 <label><input id=auto type=checkbox checked> Refresh selected quotes every 30 seconds during regular market hours</label>
-<h3>DhanHQ streaming</h3><p>Optional personal feed for accounts with active market data access. Credentials go directly to Dhan over WSS and stay in memory until disconnect or reload. Only use your own account on a trusted device.</p>
-<form id=connectForm aria-label="Connect Dhan market data" autocomplete=off><input id=client placeholder="Dhan client ID" aria-label="Dhan client ID" required><input id=access type=password autocomplete=off placeholder="Dhan access token" aria-label="Dhan access token" required><button class=on>Connect Dhan</button> <button type=button onclick="disconnect()">Use Yahoo</button></form><p id=connection></p><small>Stream status covers the whole watchlist. Each price has its own source and trade time. A quiet feed is normal outside market hours.</small></div></div>
+<div hidden><h3>DhanHQ streaming</h3><form id=connectForm aria-label="Connect Dhan market data" autocomplete=off><input id=client placeholder="Dhan client ID" aria-label="Dhan client ID" required><input id=access type=password autocomplete=off placeholder="Dhan access token" aria-label="Dhan access token" required><button class=on>Connect Dhan</button> <button type=button onclick="disconnect()">Use Yahoo</button></form><p id=connection></p></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+<h3>Backup &amp; restore</h3>
+<p>Your watchlist, portfolio holdings, and price alerts stay in this browser. Export a backup anytime to move them to another device.</p>
+<section><button id=exportBackup type=button class="button primary">Export backup (JSON)</button><button id=importBackupBtn type=button>Restore backup</button><button id=resetLocalBtn type=button>Clear local data</button></section>
+<input id=importBackupFile type=file accept=".json" hidden aria-label="Restore backup JSON">
+<p id=backupStatus role=status></p></div></div>
 </section>
 <p id=trustLine>For research only. Signals describe past price movements. Opening Bell cannot place orders or transfer money. Make any trade in your broker’s app.</p><div id=toast role=status hidden></div>
 <div id=overview><section><h3 id=nameplate></h3></section><div id=checkImport hidden>Viewing imported bars. The quote above comes from the market feed. <button onclick="clearImport()">Return to feed</button></div><div id=reportPeriod hidden></div><div id=report></div><button id=verdictButton type=button class="button primary" aria-haspopup=dialog aria-controls=stockVerdict onclick="openPrediction()">What can be done</button><dialog id=stockVerdict aria-labelledby=predictTitle><header><h3 id=predictTitle>What can be done</h3><button class=roundClose aria-label="Close what can be done" onclick="stockVerdict.close()"><svg aria-hidden=true width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M5 5L19 19M19 5L5 19"/></svg></button></header><section><button id=opening onclick="showOpening()">Opening verdict</button><button id=latest onclick="openLongReport()">Long-term verdict (recommended)</button></section><div id=openingReading></div><div id=longGate hidden><div id=longReading></div><button id=unlockLong onclick="plans()">Go Pro</button></div><small>General research guidance. Consider your goals and risks before trading.</small></dialog></div></article></div>
 <footer id=pageEnd><p>Quotes may be delayed. Yahoo Finance reports use completed five-minute bars. The watchlist shows changes for the selected report period. Check the session date before using a report. Index values are in points, equities in INR.</p><nav class=policyLinks aria-label="Policies and support"><button onclick="openPolicy(0)" aria-haspopup="dialog">Privacy Policy</button><button onclick="openPolicy(1)" aria-haspopup="dialog">Terms & Conditions</button><button onclick="openPolicy(2)" aria-haspopup="dialog">Cancellation & Refund</button><button onclick="openPolicy(3)" aria-haspopup="dialog">Shipping & Exchange</button><button onclick="openPolicy(4)" aria-haspopup="dialog">Contact Us</button></nav></footer></main>
 <script> const root = document.documentElement;
 // Bind UI elements explicitly so browser globals cannot shadow controls.
-const {alertQuery,alertChoices,sipFundChoices,sipStockChoices,sipChart,sipSvg,sipChartTip,riskQuery,riskChoices,planBadge,proActiveBox,proActiveText,cancelPro,signInPrompt,sipCalc,sipForm,sipKind,sipFundWrap,sipFund,sipStockWrap,sipStock,sipMonthly,sipYears,sipRate,sipCalculate,sipOpenImport,sipStatus,sipResult,sipHeading,sipProjected,sipContributed,sipGain,sipMeta,importSips,sipImportPanel,sipPasteArea,previewSipPaste,sipFile,stockVerdict,verdictButton,openingReading,longReading,unlockLong,analyzeSize,sizeResult,sizeHeading,sizeDetails,longGate,stockStar,decision,decisionWhy,previewPaste,pasteArea,welcomeBox,welcomeHeading,guestActions,previewActions,importActions,loginFailure,accountStatus,accountPreview,signOut,activityEnabled,lessMotion,brokerChoice,csvGuide,duel,leftQuery,leftChoices,leftExchange,leftStats,rightQuery,rightChoices,rightExchange,rightStats,duelHint,duelPeriod,duelSummary,duelPlot,inbox,inboxTitle,inboxRows,clearInbox,inboxButton,bellCount,assetPanel,assetA,assetB,assetResult,legalBox,legalChoice,legalPages,legalHeading,legalContact,railTheme,portfolio,pfIntro,pfTotals,addPosition,importHoldings,refreshPortfolio,pfImport,brokerForm,brokerToken,holdingFile,stageInfo,acceptHoldings,pfForm,pfHeading,pfType,pfNameLabel,pfCaption,pfName,pfUnits,pfCost,pfValue,pfMonthly,pfTarget,pfHint,pfCancel,pfSubmit,pfStatus,pfRows,reviewPanel,reviewGate,previewReview,reviewBody,pfAllocation,pfYears,pfReturn,pfProjection,planHeading,surprise,discountNote,planCards,maker,makerName,creatorLink,launch,tutorialButton,tour,tourTitle,tourText,tourStep,tourProgress,tourSkip,tourNext,tourBack,tourAction,tourContent,skipSearch,shade,rail,closeMenu,streamState,pay,feedback,home,clock,sessionHint,openMenu,theme,refresh,watch,searchVenue,form,symbol,searchStatus,suggestions,watchPeriod,list,marketBar,activeStock,companyLine,nseBtn,bseBtn,current,ltp,stamp,feedWarning,feedMessage,retryQuotes,toolsPanel,toolTitle,compare,quotesGrid,spread,aligned,movers,movement,equitiesOnly,breadth,ranked,manage,editStatus,undoRemoval,editor,alerts,alarmForm,alarmSymbol,direction,threshold,alarmStatus,alarmRows,risk,sizing,capital,percent,entry,stopPrice,targetPrice,lotSize,copyQuote,entrySource,quantity,feeds,auto,connectForm,client,access,connection,toast,overview,nameplate,opening,latest,checkImport,reportPeriod,report,csv,notice} = Object.fromEntries(
+const {exportBackup,importBackupBtn,importBackupFile,resetLocalBtn,backupStatus,alertQuery,alertChoices,sipFundChoices,sipStockChoices,sipChart,sipSvg,sipChartTip,riskQuery,riskChoices,planBadge,proActiveBox,proActiveText,cancelPro,signInPrompt,sipCalc,sipForm,sipKind,sipFundWrap,sipFund,sipStockWrap,sipStock,sipMonthly,sipYears,sipRate,sipCalculate,sipOpenImport,sipStatus,sipResult,sipHeading,sipProjected,sipContributed,sipGain,sipMeta,importSips,sipImportPanel,sipPasteArea,previewSipPaste,sipFile,stockVerdict,verdictButton,openingReading,longReading,unlockLong,analyzeSize,sizeResult,sizeHeading,sizeDetails,longGate,stockStar,decision,decisionWhy,previewPaste,pasteArea,welcomeBox,welcomeHeading,guestActions,previewActions,importActions,loginFailure,accountStatus,accountPreview,signOut,activityEnabled,lessMotion,brokerChoice,csvGuide,duel,leftQuery,leftChoices,leftExchange,leftStats,rightQuery,rightChoices,rightExchange,rightStats,duelHint,duelPeriod,duelSummary,duelPlot,inbox,inboxTitle,inboxRows,clearInbox,inboxButton,bellCount,assetPanel,assetA,assetB,assetResult,legalBox,legalChoice,legalPages,legalHeading,legalContact,railTheme,portfolio,pfIntro,pfTotals,addPosition,importHoldings,refreshPortfolio,pfImport,brokerForm,brokerToken,holdingFile,stageInfo,acceptHoldings,pfForm,pfHeading,pfType,pfNameLabel,pfCaption,pfName,pfUnits,pfCost,pfValue,pfMonthly,pfTarget,pfHint,pfCancel,pfSubmit,pfStatus,pfRows,reviewPanel,reviewGate,previewReview,reviewBody,pfAllocation,pfYears,pfReturn,pfProjection,planHeading,surprise,discountNote,planCards,maker,makerName,creatorLink,launch,tutorialButton,tour,tourTitle,tourText,tourStep,tourProgress,tourSkip,tourNext,tourBack,tourAction,tourContent,skipSearch,shade,rail,closeMenu,streamState,pay,feedback,home,clock,sessionHint,openMenu,theme,refresh,watch,searchVenue,form,symbol,searchStatus,suggestions,watchPeriod,list,marketBar,activeStock,companyLine,nseBtn,bseBtn,current,ltp,stamp,feedWarning,feedMessage,retryQuotes,toolsPanel,toolTitle,compare,quotesGrid,spread,aligned,movers,movement,equitiesOnly,breadth,ranked,manage,editStatus,undoRemoval,editor,alerts,alarmForm,alarmSymbol,direction,threshold,alarmStatus,alarmRows,risk,sizing,capital,percent,entry,stopPrice,targetPrice,lotSize,copyQuote,entrySource,quantity,feeds,auto,connectForm,client,access,connection,toast,overview,nameplate,opening,latest,checkImport,reportPeriod,report,csv,notice} = Object.fromEntries(
  Array.from(document.querySelectorAll('[id]'), element => [element.id,element])
 )
 const account=document.body?.dataset?.account||'preview'
@@ -1955,6 +1960,41 @@ connectForm.onsubmit=e=>{
  const params=new URLSearchParams({version:'2',token:access.value.trim(),clientId:client.value.trim(),authType:'2'})
  access.value='';client.value=''
  startFeed('wss://api-feed.dhan.co?'+params)
+}
+exportBackup.onclick=()=>{
+ try{
+  const payload={version:1,exportedAt:new Date().toISOString(),watch:stocks,holdings:positions,alerts:alarms,theme:root.dataset.theme,reduced:lessMotion.checked,auto:auto.checked}
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(blob)
+  a.download='opening-bell-backup-'+new Date().toISOString().slice(0,10)+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  backupStatus.textContent='Backup downloaded.'
+ }catch{backupStatus.textContent='Could not export backup.'}
+}
+importBackupBtn.onclick=()=>importBackupFile.click()
+importBackupFile.onchange=async()=>{
+ const file=importBackupFile.files[0];if(!file)return
+ importBackupFile.value=''
+ try{
+  if(file.size>2000000)throw Error('Backup file is too large.')
+  const data=JSON.parse(await file.text())
+  if(Array.isArray(data.watch)){stocks=data.watch.filter(Boolean);rememberWatch()}
+  if(Array.isArray(data.holdings)){positions=data.holdings.map(h=>holding(h.type,h.name,h.units,h.cost,h.value,h.monthly,h.target,h.source));pfSave('Holdings restored from backup.')}
+  if(Array.isArray(data.alerts)){alarms=data.alerts;save('alerts',alarms);renderAlarms?.()}
+  if(data.theme==='light'||data.theme==='dark')chooseMode(data.theme)
+  draw();renderPortfolio()
+  backupStatus.textContent='Backup restored successfully.'
+ }catch{backupStatus.textContent='Could not restore backup. Choose a valid Opening Bell JSON file.'}
+}
+resetLocalBtn.onclick=()=>{
+ if(!confirm('Clear your saved watchlist, holdings, and alerts on this browser?'))return
+ try{
+  for(const k of ['holdings','alerts','watch','reduced','activity','auto','offer','tutorial-v2'])localStorage.removeItem(storagePrefix+k)
+  positions=[];alarms=[];renderPortfolio();draw()
+  backupStatus.textContent='Local data cleared. Reload to reset defaults.'
+ }catch{backupStatus.textContent='Could not clear local storage.'}
 }
 function disconnect(){startFeed()}
 function refreshQuotes(){
