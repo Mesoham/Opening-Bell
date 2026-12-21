@@ -656,7 +656,7 @@ label>input,label>select,label>textarea{margin-top:6px}
 <div id=portfolio hidden>
 <p id=pfIntro>Track your investments in rupees. Holdings stay in this browser on this device. Avoid using a shared device.</p>
 <div id=pfTotals></div>
-<section class=pfActions><button class="button primary" id=addPosition>Add holding</button><button id=importSips>Import SIPs</button><button id=importHoldings>Link or import</button><button id=refreshPortfolio>Update shares</button></section>
+<section class=pfActions><button class="button primary" id=addPosition>Add holding</button><button id=importSips>Import SIPs</button><button id=importHoldings>Link or import</button><button id=refreshPortfolio hidden>Update shares</button></section>
 <div id=pfImport hidden>
 <details id=sipImportPanel><summary>Import SIPs from a statement</summary><p>Paste or upload a CSV using <code>Scheme,Monthly,Invested,Current</code>. Values stay in this browser on this device.</p><label>SIP statement<textarea id=sipPasteArea maxlength=500000 placeholder="Scheme,Monthly,Invested,Current&#10;Nifty 50 Index Fund,5000,60000,68500"></textarea></label><section><button id=previewSipPaste type=button>Preview SIPs</button></section><p>Or choose a CSV file:</p><input id=sipFile type=file accept=".csv" aria-label="SIP statement CSV"></details>
 <h4>Paste your holdings</h4><p>Copy the table from your Indian broker or its spreadsheet, including the column headings. Paste it below to preview the holdings on this device.</p><label>Holdings table<textarea id=pasteArea maxlength=500000 placeholder="Symbol　 Quantity　 Average price　 Current value"></textarea></label><button id=previewPaste>Preview holdings</button>
@@ -684,7 +684,7 @@ label>input,label>select,label>textarea{margin-top:6px}
 </form>
 <p role=status id=pfStatus></p>
 <details id=assetPanel hidden><summary>Compare holdings</summary><div><select id=assetA aria-label="First holding"></select><select id=assetB aria-label="Second holding"></select><button onclick="compareSaved()">Compare returns</button><p id=assetResult role=status></p><small>Simple return on invested cost. Excludes timing of contributions, realised gains and distributions. Holding periods may differ.</small></div></details><div id=pfRows></div>
-<details id=reviewPanel><summary>Allocation review &amp; SIP planner · Pro</summary>
+<details id=reviewPanel hidden><summary>Allocation review &amp; SIP planner · Pro</summary>
 <div id=reviewGate><p>Compare each holding with your own target and model future monthly contributions.</p><button onclick="plans()">See Pro plans</button> <button id=previewReview>Try free preview</button></div>
 <div id=reviewBody hidden><small>Pro preview · No charge</small><p>Set target weights in Edit. A gap greater than one percentage point flags where adding or trimming would move you closer to your target. The comparison uses current values and assumes a fixed portfolio total. It ignores taxes and trading costs.</p>
 <div id=pfAllocation></div>
