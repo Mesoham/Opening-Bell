@@ -20,6 +20,10 @@ Active shared folder: `D:\Antigravity\Opening-Bell` (has its own Git repo; see `
 - Explicitly set `unlockLong.hidden = true` on dialog open (`openPrediction()`) and on `showOpening()` so **Go Pro** only appears after a signed-out or non-entitled viewer selects **Long-term verdict**. Server-side `/api/long-verdict` checks remain intact.
 - Added HTML and runtime regression assertions in `test.mjs`.
 - Verified `npm run build`, `npm test`, `node android/package.mjs`, and live browser check on `http://localhost:3000`. *(Signed APK rebuild still needs `android/build.sh` with the private keystore.)*
+- Synced features observed on the live Codex site (`https://opening-bell-ist-7824.plushhazel16.chatgpt.site/`) that were missing from the original ZIP snapshot:
+  - Added standalone **SIP calculator** view (`#sipCalc`) under **Tools** (between **Price alerts** and **Position size**), with **Investment (optional)** selector (`General SIP estimate`, `Mutual fund`, `Stock` with conditional scheme/stock inputs), **Monthly contribution (₹)** (default `5000`), **Years** (default `10`), **Assumed annual return (%)** (default `8`), **Calculate** button outputting **Projected value**, **Contributions**, and **Estimated gain / loss**, and **Import SIPs** shortcut.
+  - Added **Import SIPs** action button in **My portfolio** and the **Import SIPs from a statement** importer (`Scheme,Monthly,Invested,Current` paste/CSV upload reusing `stage()` and `holding('SIP', ...)` validation).
+  - Added regression tests in `test.mjs` (`SIP calculator and SIP statement import tests passed`), rebuilt `public/index.html` and `dist/server/index.js`, verified `node android/package.mjs`, and verified all flows live on `http://localhost:3000`.
 
 ## Next requested change
 - *(Add the next task here before switching between Codex and Antigravity.)*
