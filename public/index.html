@@ -1329,16 +1329,14 @@ tabs.forEach(b=>b.onclick=()=>navigate(b.dataset.view))
 const compactNav=matchMedia('(max-width:1050px)')
 let menuVisible=false
 function toggleRail(){
- if(compactNav.matches)return drawer(true)
- rail.hidden=!rail.hidden
- home.classList.toggle('fullWidth',rail.hidden)
- openMenu.setAttribute('aria-expanded',String(!rail.hidden))
+ return drawer(!menuVisible)
 }
-openMenu.setAttribute('aria-expanded',String(!compactNav.matches))
+openMenu.setAttribute('aria-expanded','false')
 function drawer(open,restore=true){
- open=!!open&&compactNav.matches
+ open=!!open
  if(open===menuVisible)return
  menuVisible=open
+ rail.hidden=false
  rail.className=open?'glass open':'glass'
  shade.hidden=!open
  home.inert=open
@@ -1357,11 +1355,8 @@ function drawer(open,restore=true){
 compactNav.addEventListener?.('change',()=>{
  const wasOpen=menuVisible
  drawer(false,false)
- rail.hidden=false;home.classList.remove("fullWidth");openMenu.setAttribute("aria-expanded",String(!compactNav.matches))
- if(wasOpen||rail.contains(document.activeElement)){
-  const target=compactNav.matches?openMenu:tabs.find(b=>b.dataset.view===panel)
-  target?.focus({preventScroll:true})
- }
+ openMenu.setAttribute('aria-expanded','false')
+ if(wasOpen||rail.contains(document.activeElement))openMenu.focus({preventScroll:true})
 })
 function handleShortcut(e){
  if(stockVerdict.open||welcomeBox.open||launch.hidden===false&&typeof window!=='undefined'||e.defaultPrevented||e.isComposing||tour.open||pay.open||maker.open||legalBox.open||inbox.open)return
