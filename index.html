@@ -360,7 +360,7 @@ html.drawer-active{overflow:hidden}
 #resources>p{grid-column:1/-1;margin:0;padding:0 6px;max-width:none}
 #resources input,#portfolio input{max-width:100%;min-width:0;margin:10px 0}
 #rail{padding:0 14px 24px}
-#rail .railHead{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:4px;margin:0 -14px 12px;padding:calc(16px + env(safe-area-inset-top)) 14px 16px;border-bottom:1px solid var(--line)}
+#rail .railHead{position:static;background:var(--bg);display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:4px;margin:0 -14px 12px;padding:calc(16px + env(safe-area-inset-top)) 14px 16px;border-bottom:1px solid var(--line)}
 #rail .railHead b{line-height:1.15;flex:1;min-width:0;gap:8px;font-size:18px;letter-spacing:-.6px}
 #rail .railHead small{display:block;font-size:11px;letter-spacing:0;line-height:1.32;margin-top:4px;font-weight:450}
 #rail .bellMark{flex:none;width:39px;height:39px}
@@ -521,7 +521,7 @@ main#home.fullWidth{width:94%;margin-inline:auto;max-width:1440px}
 html[data-reduced=true] *,html[data-reduced=true] *:before,html[data-reduced=true] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html[data-reduced=true] #launch{display:none}
 @media(prefers-reduced-motion:reduce){#launch,#launch *{animation:none!important}}
-#home #topRow{position:sticky;top:0;z-index:10;background:var(--bg);padding-block:10px 8px;border-bottom:1px solid var(--line);box-shadow:0 8px 24px -18px #0009}html{scroll-padding-top:96px}#home #marketStatus{position:relative;z-index:1;padding-top:4px;scroll-margin-top:96px}@media(max-width:480px){#home #marketStatus{flex-wrap:wrap;gap:10px}#home #goPro{width:100%;justify-content:center}}#pasteArea{width:100%;min-height:110px;background:var(--bg);color:var(--text);padding:10px;font:inherit;border:1px solid var(--line);border-radius:12px}
+#home #topRow{position:fixed;top:0;left:0;right:0;z-index:12;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--line);box-shadow:0 8px 24px -18px #0009;margin:0}main#home{padding-top:calc(74px + env(safe-area-inset-top))!important}@media(min-width:1051px){#home #topRow{left:232px;right:0;padding:10px max(24px,calc((100vw - 232px - 1220px)/2))}main#home{padding-top:90px!important}}html{scroll-padding-top:96px}#home #marketStatus{position:relative;z-index:1;padding-top:4px;scroll-margin-top:96px}@media(max-width:480px){#home #marketStatus{flex-wrap:wrap;gap:10px}#home #goPro{width:100%;justify-content:center}}#pasteArea{width:100%;min-height:110px;background:var(--bg);color:var(--text);padding:10px;font:inherit;border:1px solid var(--line);border-radius:12px}
 .verdict{padding:16px;margin:12px 0;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:14px;background:var(--glass)}.verdict h4{margin:0 0 8px}.verdict p{line-height:1.55}#home>div:has(>#watch){display:flex;flex-direction:column}#home #watch,#home>div>article{width:100%;max-width:none}#home #stockStar{display:inline-grid;place-items:center;min-width:44px;padding:4px;color:var(--accent);font-size:22px}#manage #editor button{min-height:44px}#risk #analyzeSize{width:100%;min-height:48px;font-size:17px}#sizeResult{margin-top:18px;padding:clamp(16px,3vw,26px);border:2px solid var(--accent);border-radius:18px;background:var(--hover);overflow-wrap:anywhere}#sizeHeading{margin:0 0 8px;font-size:16px;color:var(--text)}#sizeResult #quantity{display:block;font-size:clamp(23px,4vw,38px);line-height:1.2;color:var(--accent)}#sizeDetails p{font-size:17px;line-height:1.5;color:var(--text);margin:8px 0 0}
 #home #verdictButton{width:100%;margin:14px 0 6px;display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:10px 18px;font-size:18px;font-weight:750;color:var(--text);border-color:var(--accent);background:var(--hover)}
 
@@ -2464,14 +2464,15 @@ function tick(){
 }
 
 const guide=[
- ['Welcome to Opening Bell','Follow Indian shares from the first half hour of trading through the rest of the day. Times are in Indian Standard Time (IST). Start with one company you know.','Explore the dashboard','overview'],
- ['Find your first share','Type a company name, symbol or BSE code in Search. Choose a suggestion for the opening verdict. Tap the star to save it. Open Watchlist to review, reorder or unstar shares.','Try a search','search'],
- ['Read the opening report','First 30 min covers 09:15 to 09:45. It needs six completed five-minute intervals. Buy watch, Sell watch and Hold describe price momentum. They cannot predict returns or place trades.','See the opening report','opening'],
- ['See what changed','Choose Intraday to see the latest confirmed close. Drag the chart slider to inspect a price, or tap High close and Low close. Expand “Since 09:45” to compare momentum.','Open the intraday chart','intraday'],
- ['Compare two stocks','Search each company, choose NSE or BSE for each, then compare percentage changes over the same completed intervals. Check the bell for activity updates.','Compare stocks','duel'],
- ['Set a price alert','Choose a share, set a target and choose above or below. Keep this tab open. Alerts need fresh prices, so a delayed or interrupted feed can miss a move.','Explore price alerts','alerts'],
- ['Review your holdings','In My portfolio, enter a stock or SIP, load a holdings CSV or paste a holdings table. Update shares checks prices. Set your own targets to try the allocation review.','Open my portfolio','portfolio'],
- ['Check the timestamp','Look for the source and time under each quote. Historical reports show earlier sessions. Use Settings for feed options. Replay this guide anytime from Menu → App Tutorial.','Open settings','feeds']
+ ['Welcome to Opening Bell','Track Indian stocks from the 09:15–09:45 IST opening session through the close, compare stocks, estimate SIPs, and monitor your portfolio. Switch between Daylight and Darkside modes anytime.','Explore the dashboard','overview'],
+ ['Find your first share','Search by company name, NSE/BSE symbol, ISIN, or BSE code. Tap the star beside a stock to save it to your Watchlist, where you can review movers, reorder, or remove shares.','Try a search','search'],
+ ['Charts & “What can be done”','Drag the five-minute slider, jump to Open, Low, High, or Latest close, or export CSV bars. Below the chart, tap “What can be done” for the free Opening verdict or Pro Long-term verdict.','See opening verdict','opening'],
+ ['Compare two stocks','Pick two instruments across NSE or BSE to compare percentage changes over the exact same completed intervals, complete with a matching-window verdict.','Compare stocks','duel'],
+ ['Plan with the SIP calculator','Open Tools → SIP calculator to model monthly contributions for a general estimate, mutual fund, or stock. View projected value, total contributions, and estimated gain or loss.','Open SIP calculator','sipCalc'],
+ ['Price alerts & Position size','Use Price alerts for in-tab target notifications on fresh quotes, and Position size to model long cash risk, stop-loss quantity, and lot size before trading in your broker.','Explore price alerts','alerts'],
+ ['My portfolio & Import SIPs','Add holdings manually, paste a broker holdings table, or click Import SIPs to upload/paste a Scheme,Monthly,Invested,Current CSV. Try the target allocation review and SIP growth planner.','Open my portfolio','portfolio'],
+ ['Free vs Pro plans','Core market tracking, comparisons, SIP calculator, alerts, and local portfolio tools are free. Opening Bell Pro adds Long-term stock verdicts, target allocation reviews, and SIP growth planning.','View plans','plans'],
+ ['Account, feeds & replay','Sign in with Google to keep your account session separate from local browser data. Check timestamps, configure Yahoo or DhanHQ streaming in Settings, and replay this tutorial anytime from Menu → App Tutorial.','Open settings','feeds']
 ]
 let guideIndex=0
 function paintGuide(){
@@ -2491,7 +2492,7 @@ function showGuide(){
  tour.showModal();tourNext.focus()
 }
 function finishGuide(){
- save('tutorial-v1',true)
+ save('tutorial-v2',true)
  if(tour.open)tour.close()
 }
 tutorialButton.onclick=showGuide
@@ -2505,8 +2506,10 @@ tourNext.onclick=()=>{
 tourAction.onclick=()=>{
  const view=guide[guideIndex][3]
  finishGuide()
+ if(view==='plans'){navigate('overview',false);plans();return}
  if(view==='opening'||view==='intraday')first=true
  navigate(['opening','intraday','search'].includes(view)?'overview':view,false)
+ if(view==='opening')openPrediction()
  if(view==='intraday')openLongReport()
  const target=view==='search'?symbol:panel==='overview'?marketBar:toolTitle
  target.focus({preventScroll:true});target.scrollIntoView({block:'center'})
@@ -2542,7 +2545,7 @@ function enterApp(importNow){
  save('introduced',true)
  beginDashboard()
  if(importNow)brokerHub()
- else if(!read('tutorial-v1',false))showGuide()
+ else if(!read('tutorial-v2',false))showGuide()
 }
 function finishLaunch(){
  if(launch.hidden)return
