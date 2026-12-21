@@ -734,7 +734,7 @@ html[data-reduced=true] #launch{display:none}
 <form id=connectForm aria-label="Connect Dhan market data" autocomplete=off><input id=client placeholder="Dhan client ID" aria-label="Dhan client ID" required><input id=access type=password autocomplete=off placeholder="Dhan access token" aria-label="Dhan access token" required><button class=on>Connect Dhan</button> <button type=button onclick="disconnect()">Use Yahoo</button></form><p id=connection></p><small>Stream status covers the whole watchlist. Each price has its own source and trade time. A quiet feed is normal outside market hours.</small></div></div>
 </section>
 <p id=trustLine>For research only. Signals describe past price movements. Opening Bell cannot place orders or transfer money. Make any trade in your broker’s app.</p><div id=toast role=status hidden></div>
-<div id=overview><section><h3 id=nameplate></h3></section><div id=checkImport hidden>Viewing imported bars. The quote above comes from the market feed. <button onclick="clearImport()">Return to feed</button></div><div id=reportPeriod hidden></div><div id=report></div><button id=verdictButton type=button class="button primary" aria-haspopup=dialog aria-controls=stockVerdict onclick="openPrediction()">What can be done</button><dialog id=stockVerdict aria-labelledby=predictTitle><header><h3 id=predictTitle>What can be done</h3><button aria-label="Close what can be done" onclick="stockVerdict.close()">Close</button></header><section><button id=opening onclick="showOpening()">Opening verdict</button><button id=latest onclick="openLongReport()">Long-term verdict</button></section><div id=openingReading></div><div id=longGate hidden><div id=longReading></div><button id=unlockLong onclick="plans()">Go Pro</button></div><small>General research guidance. Consider your goals and risks before trading.</small></dialog></div></article></div>
+<div id=overview><section><h3 id=nameplate></h3></section><div id=checkImport hidden>Viewing imported bars. The quote above comes from the market feed. <button onclick="clearImport()">Return to feed</button></div><div id=reportPeriod hidden></div><div id=report></div><button id=verdictButton type=button class="button primary" aria-haspopup=dialog aria-controls=stockVerdict onclick="openPrediction()">What can be done</button><dialog id=stockVerdict aria-labelledby=predictTitle><header><h3 id=predictTitle>What can be done</h3><button class=roundClose aria-label="Close what can be done" onclick="stockVerdict.close()"><svg aria-hidden=true width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M5 5L19 19M19 5L5 19"/></svg></button></header><section><button id=opening onclick="showOpening()">Opening verdict</button><button id=latest onclick="openLongReport()">Long-term verdict (recommended)</button></section><div id=openingReading></div><div id=longGate hidden><div id=longReading></div><button id=unlockLong onclick="plans()">Go Pro</button></div><small>General research guidance. Consider your goals and risks before trading.</small></dialog></div></article></div>
 <footer id=pageEnd><p>Quotes may be delayed. Yahoo Finance reports use completed five-minute bars. The watchlist shows changes for the selected report period. Check the session date before using a report. Index values are in points, equities in INR.</p><nav class=policyLinks aria-label="Policies and support"><button onclick="openPolicy(0)" aria-haspopup="dialog">Privacy Policy</button><button onclick="openPolicy(1)" aria-haspopup="dialog">Terms & Conditions</button><button onclick="openPolicy(2)" aria-haspopup="dialog">Cancellation & Refund</button><button onclick="openPolicy(3)" aria-haspopup="dialog">Shipping & Exchange</button><button onclick="openPolicy(4)" aria-haspopup="dialog">Contact Us</button></nav></footer></main>
 <script> const root = document.documentElement;
 // Bind UI elements explicitly so browser globals cannot shadow controls.
@@ -883,12 +883,8 @@ let watchKeys=null
 let verdictStock='',verdictRequest=0
 function openPrediction(){
  verdictRequest++
- openingReading.hidden=true
- longGate.hidden=true
- unlockLong.hidden=true
- opening.setAttribute('aria-pressed','false')
- latest.setAttribute('aria-pressed','false')
  if(!stockVerdict.open)stockVerdict.showModal()
+ showOpening()
 }
 function presentVerdict(container,heading,period,reasons){
  const summary=document.createElement('strong')
