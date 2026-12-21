@@ -552,6 +552,15 @@ html[data-reduced=true] #launch{display:none}
 #signInPrompt p{margin:0 0 8px}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
 label>input,label>select,label>textarea{margin-top:6px}
+.tabSearch{position:relative;margin:0 0 12px}
+.tabChoices{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg);max-height:220px;overflow:auto}
+.tabChoices button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border:1px solid transparent;border-radius:10px;background:transparent;min-height:40px;font-size:13px}
+.tabChoices button:hover,.tabChoices button:focus-visible{background:var(--hover);border-color:var(--accent)}
+.tabChoices small{color:var(--soft);white-space:nowrap}
+#sipResult{position:relative;overflow:hidden;background:radial-gradient(ellipse at var(--px,80%) var(--py,20%),#596de645,transparent 62%),var(--hover)}
+#sipChart{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+#sipChart svg{width:100%;height:auto;display:block;overflow:visible}
+#sipChartTip{min-height:1.4em;margin:6px 0 0;font-size:13px;color:var(--accent);font-weight:600}
 </style></head><body data-account="preview" data-expiry="0"><div id=launch aria-hidden="true"><div class=halo><svg class="bellMark" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 10a3 3 0 0 1 6 0v3M10 47c12-12 0-34 22-34s10 22 22 34Z" fill="currentColor" fill-opacity=".14"/><path d="M26 53q6 9 12 0M22 36l7-7 5 4 8-10M7 26q1-7 6-12M57 26q-1-7-6-12"/></svg></div><b>Opening <em>Bell.</em></b><small>Follow the market. Know your holdings.</small></div><a id=skipSearch href="#symbol">Skip to stock search</a>
 <dialog id=welcomeBox aria-labelledby=welcomeHeading>
 <div class=welcomeIcon><svg class="bellMark" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 10a3 3 0 0 1 6 0v3M10 47c12-12 0-34 22-34s10 22 22 34Z" fill="currentColor" fill-opacity=".14"/><path d="M26 53q6 9 12 0M22 36l7-7 5 4 8-10M7 26q1-7 6-12M57 26q-1-7-6-12"/></svg></div>
@@ -687,14 +696,14 @@ label>input,label>select,label>textarea{margin-top:6px}
 <div id=compare hidden><div id=quotesGrid></div><p id=spread></p><div id=aligned></div><small>Difference = BSE − NSE. Compare timestamps before interpreting the gap.</small></div>
 <div id=movers hidden><button onclick="navigate('manage')">Back to watchlist</button><p>Changes from the 09:15 IST open for the latest watchlist session. Quotes may arrive at different times.</p><section><label>Show <select id=movement><option value=all>All</option><option value=up>Gainers</option><option value=down>Losers</option><option value=missing>Unranked</option></select></label><label><input type=checkbox id=equitiesOnly> Shares only</label></section><p id=breadth></p><div id=ranked></div></div>
 <div id=manage hidden><button onclick="navigate('movers')">View watchlist movers</button><p>Star a stock beside its name to save it here.</p><small id=watchPeriod></small><div id=list hidden></div><section><small id=editStatus role=status></small><button hidden id=undoRemoval>Undo removal</button></section><div id=editor></div></div>
-<div id=alerts hidden><p>Checks new quotes under 60 seconds old. Keep this tab open. Background throttling or delayed data can cause missed alerts. Each target fires once until reset.</p><form id=alarmForm><b id=alarmSymbol></b><select id=direction aria-label="Trigger condition"><option value=above>At or above</option><option value=below>At or below</option></select><input id=threshold aria-label="Target price" placeholder="Target price" type=number min=0.01 step=0.01 required><button class=on>Add alert</button></form><p id=alarmStatus role=status></p><div id=alarmRows></div></div>
+<div id=alerts hidden><p>Checks new quotes under 60 seconds old. Keep this tab open. Background throttling or delayed data can cause missed alerts. Each target fires once until reset.</p><div class=tabSearch><label>Search stock for alerts (optional)<input id=alertQuery type=search autocomplete=off placeholder="Defaults to dashboard stock"></label><div id=alertChoices class=tabChoices hidden></div></div><form id=alarmForm><b id=alarmSymbol></b><select id=direction aria-label="Trigger condition"><option value=above>At or above</option><option value=below>At or below</option></select><input id=threshold aria-label="Target price" placeholder="Target price" type=number min=0.01 step=0.01 required><button class=on>Add alert</button></form><p id=alarmStatus role=status></p><div id=alarmRows></div></div>
 <div id=sipCalc hidden>
 <p>Estimate future value from monthly SIP contributions invested at month-end. Returns are hypothetical and exclude taxes, fees, and existing balances.</p>
 <form id=sipForm>
 <div class=pfFields>
 <label>Investment (optional)<select id=sipKind><option value=general>General SIP estimate</option><option value=fund>Mutual fund</option><option value=stock>Stock</option></select></label>
-<label id=sipFundWrap hidden>Mutual fund scheme<input id=sipFund maxlength=80 placeholder="e.g. Nifty 50 Index Fund"></label>
-<label id=sipStockWrap hidden>Stock name or symbol<input id=sipStock maxlength=80 placeholder="e.g. TCS.NS"></label>
+<label id=sipFundWrap hidden>Mutual fund scheme<input id=sipFund autocomplete=off maxlength=80 placeholder="e.g. Nifty 50 Index Fund"><div id=sipFundChoices class=tabChoices hidden></div></label>
+<label id=sipStockWrap hidden>Stock name or symbol<input id=sipStock autocomplete=off maxlength=80 placeholder="e.g. TCS.NS"><div id=sipStockChoices class=tabChoices hidden></div></label>
 <label>Monthly contribution (₹)<input id=sipMonthly type=number min=1 step=any required value=5000></label>
 <label>Years<input id=sipYears type=number min=1 max=50 step=1 required value=10></label>
 <label>Assumed annual return (%)<input id=sipRate type=number min=-50 max=50 step=any required value=8></label>
@@ -709,10 +718,11 @@ label>input,label>select,label>textarea{margin-top:6px}
 <div><small>Contributions</small><strong id=sipContributed></strong></div>
 <div><small>Estimated gain / loss</small><strong id=sipGain></strong></div>
 </div>
+<div id=sipChart><svg id=sipSvg viewBox="0 0 600 180" role="img" aria-label="Year-by-year SIP growth chart"></svg><p id=sipChartTip aria-live=polite></p></div>
 <small id=sipMeta></small>
 </div>
 </div>
-<div id=risk hidden><p>Model a long cash position. Fees, slippage and gaps can increase losses. Check the trading lot size with your broker.</p><form id=sizing><label>Available capital (₹)<input id=capital type=number value=100000 min=1 step=0.01></label><label>Maximum risk (%)<input id=percent type=number value=1 min=0.01 max=100 step=0.01></label><label>Entry price (₹)<input id=entry type=number step=0.01></label><label>Stop price (₹)<input id=stopPrice type=number step=0.01 min=0.01></label><label>Target price (optional, ₹)<input id=targetPrice type=number min=0.01 step=0.01></label><label>Shares per lot<input id=lotSize type=number step=1 min=1 value=1></label></form><button id=copyQuote onclick="usePrice()">Use selected price</button><p id=entrySource></p><button id=analyzeSize type=submit form=sizing class="button primary">Analyze position</button><div id=sizeResult hidden tabindex="-1" aria-labelledby=sizeHeading><h4 id=sizeHeading>Position size</h4><strong id=quantity></strong><div id=sizeDetails></div></div></div>
+<div id=risk hidden><p>Model a long cash position. Fees, slippage and gaps can increase losses. Check the trading lot size with your broker.</p><div class=tabSearch><label>Search stock for position size (optional)<input id=riskQuery type=search autocomplete=off placeholder="Defaults to dashboard stock"></label><div id=riskChoices class=tabChoices hidden></div></div><form id=sizing><label>Available capital (₹)<input id=capital type=number value=100000 min=1 step=0.01></label><label>Maximum risk (%)<input id=percent type=number value=1 min=0.01 max=100 step=0.01></label><label>Entry price (₹)<input id=entry type=number step=0.01></label><label>Stop price (₹)<input id=stopPrice type=number step=0.01 min=0.01></label><label>Target price (optional, ₹)<input id=targetPrice type=number min=0.01 step=0.01></label><label>Shares per lot<input id=lotSize type=number step=1 min=1 value=1></label></form><button id=copyQuote onclick="usePrice()">Use selected price</button><p id=entrySource></p><button id=analyzeSize type=submit form=sizing class="button primary">Analyze position</button><div id=sizeResult hidden tabindex="-1" aria-labelledby=sizeHeading><h4 id=sizeHeading>Position size</h4><strong id=quantity></strong><div id=sizeDetails></div></div></div>
 <div id=blog hidden><p>Opening Bell · Field notes</p>
 <details open><summary>Why wait until 09:45 IST?</summary><p>At 09:45 the first six five-minute intervals have ended. If one is missing or the feed has yet to confirm it, an opening signal could misrepresent the move. Check the session date before comparing it with today’s price.</p></details>
 <details><summary>Two stocks, one fair comparison</summary><p>A ₹10 gain on ₹100 is 10%. The same gain on ₹1,000 is only 1%. Compare stocks uses each stock’s own open and matching timestamps. The higher return describes that window only.</p><button onclick="navigate('duel')">Compare stocks</button></details>
@@ -741,7 +751,7 @@ label>input,label>select,label>textarea{margin-top:6px}
 <footer id=pageEnd><p>Quotes may be delayed. Yahoo Finance reports use completed five-minute bars. The watchlist shows changes for the selected report period. Check the session date before using a report. Index values are in points, equities in INR.</p><nav class=policyLinks aria-label="Policies and support"><button onclick="openPolicy(0)" aria-haspopup="dialog">Privacy Policy</button><button onclick="openPolicy(1)" aria-haspopup="dialog">Terms & Conditions</button><button onclick="openPolicy(2)" aria-haspopup="dialog">Cancellation & Refund</button><button onclick="openPolicy(3)" aria-haspopup="dialog">Shipping & Exchange</button><button onclick="openPolicy(4)" aria-haspopup="dialog">Contact Us</button></nav></footer></main>
 <script> const root = document.documentElement;
 // Bind UI elements explicitly so browser globals cannot shadow controls.
-const {planBadge,proActiveBox,proActiveText,cancelPro,signInPrompt,sipCalc,sipForm,sipKind,sipFundWrap,sipFund,sipStockWrap,sipStock,sipMonthly,sipYears,sipRate,sipCalculate,sipOpenImport,sipStatus,sipResult,sipHeading,sipProjected,sipContributed,sipGain,sipMeta,importSips,sipImportPanel,sipPasteArea,previewSipPaste,sipFile,stockVerdict,verdictButton,openingReading,longReading,unlockLong,analyzeSize,sizeResult,sizeHeading,sizeDetails,longGate,stockStar,decision,decisionWhy,previewPaste,pasteArea,welcomeBox,welcomeHeading,guestActions,previewActions,importActions,loginFailure,accountStatus,accountPreview,signOut,activityEnabled,lessMotion,brokerChoice,csvGuide,duel,leftQuery,leftChoices,leftExchange,leftStats,rightQuery,rightChoices,rightExchange,rightStats,duelHint,duelPeriod,duelSummary,duelPlot,inbox,inboxTitle,inboxRows,clearInbox,inboxButton,bellCount,assetPanel,assetA,assetB,assetResult,legalBox,legalChoice,legalPages,legalHeading,legalContact,railTheme,portfolio,pfIntro,pfTotals,addPosition,importHoldings,refreshPortfolio,pfImport,brokerForm,brokerToken,holdingFile,stageInfo,acceptHoldings,pfForm,pfHeading,pfType,pfNameLabel,pfCaption,pfName,pfUnits,pfCost,pfValue,pfMonthly,pfTarget,pfHint,pfCancel,pfSubmit,pfStatus,pfRows,reviewPanel,reviewGate,previewReview,reviewBody,pfAllocation,pfYears,pfReturn,pfProjection,planHeading,surprise,discountNote,planCards,maker,makerName,creatorLink,launch,tutorialButton,tour,tourTitle,tourText,tourStep,tourProgress,tourSkip,tourNext,tourBack,tourAction,tourContent,skipSearch,shade,rail,closeMenu,streamState,pay,feedback,home,clock,sessionHint,openMenu,theme,refresh,watch,searchVenue,form,symbol,searchStatus,suggestions,watchPeriod,list,marketBar,activeStock,companyLine,nseBtn,bseBtn,current,ltp,stamp,feedWarning,feedMessage,retryQuotes,toolsPanel,toolTitle,compare,quotesGrid,spread,aligned,movers,movement,equitiesOnly,breadth,ranked,manage,editStatus,undoRemoval,editor,alerts,alarmForm,alarmSymbol,direction,threshold,alarmStatus,alarmRows,risk,sizing,capital,percent,entry,stopPrice,targetPrice,lotSize,copyQuote,entrySource,quantity,feeds,auto,connectForm,client,access,connection,toast,overview,nameplate,opening,latest,checkImport,reportPeriod,report,csv,notice} = Object.fromEntries(
+const {alertQuery,alertChoices,sipFundChoices,sipStockChoices,sipChart,sipSvg,sipChartTip,riskQuery,riskChoices,planBadge,proActiveBox,proActiveText,cancelPro,signInPrompt,sipCalc,sipForm,sipKind,sipFundWrap,sipFund,sipStockWrap,sipStock,sipMonthly,sipYears,sipRate,sipCalculate,sipOpenImport,sipStatus,sipResult,sipHeading,sipProjected,sipContributed,sipGain,sipMeta,importSips,sipImportPanel,sipPasteArea,previewSipPaste,sipFile,stockVerdict,verdictButton,openingReading,longReading,unlockLong,analyzeSize,sizeResult,sizeHeading,sizeDetails,longGate,stockStar,decision,decisionWhy,previewPaste,pasteArea,welcomeBox,welcomeHeading,guestActions,previewActions,importActions,loginFailure,accountStatus,accountPreview,signOut,activityEnabled,lessMotion,brokerChoice,csvGuide,duel,leftQuery,leftChoices,leftExchange,leftStats,rightQuery,rightChoices,rightExchange,rightStats,duelHint,duelPeriod,duelSummary,duelPlot,inbox,inboxTitle,inboxRows,clearInbox,inboxButton,bellCount,assetPanel,assetA,assetB,assetResult,legalBox,legalChoice,legalPages,legalHeading,legalContact,railTheme,portfolio,pfIntro,pfTotals,addPosition,importHoldings,refreshPortfolio,pfImport,brokerForm,brokerToken,holdingFile,stageInfo,acceptHoldings,pfForm,pfHeading,pfType,pfNameLabel,pfCaption,pfName,pfUnits,pfCost,pfValue,pfMonthly,pfTarget,pfHint,pfCancel,pfSubmit,pfStatus,pfRows,reviewPanel,reviewGate,previewReview,reviewBody,pfAllocation,pfYears,pfReturn,pfProjection,planHeading,surprise,discountNote,planCards,maker,makerName,creatorLink,launch,tutorialButton,tour,tourTitle,tourText,tourStep,tourProgress,tourSkip,tourNext,tourBack,tourAction,tourContent,skipSearch,shade,rail,closeMenu,streamState,pay,feedback,home,clock,sessionHint,openMenu,theme,refresh,watch,searchVenue,form,symbol,searchStatus,suggestions,watchPeriod,list,marketBar,activeStock,companyLine,nseBtn,bseBtn,current,ltp,stamp,feedWarning,feedMessage,retryQuotes,toolsPanel,toolTitle,compare,quotesGrid,spread,aligned,movers,movement,equitiesOnly,breadth,ranked,manage,editStatus,undoRemoval,editor,alerts,alarmForm,alarmSymbol,direction,threshold,alarmStatus,alarmRows,risk,sizing,capital,percent,entry,stopPrice,targetPrice,lotSize,copyQuote,entrySource,quantity,feeds,auto,connectForm,client,access,connection,toast,overview,nameplate,opening,latest,checkImport,reportPeriod,report,csv,notice} = Object.fromEntries(
  Array.from(document.querySelectorAll('[id]'), element => [element.id,element])
 )
 const account=document.body?.dataset?.account||'preview'
@@ -2045,18 +2055,87 @@ function syncSipKind(){
  sipFundWrap.hidden=kind!=='fund'
  sipStockWrap.hidden=kind!=='stock'
 }
+const popularFunds=['Nifty 50 Index Fund','Parag Parikh Flexi Cap Fund','HDFC Mid-Cap Opportunities Fund','SBI Small Cap Fund','Axis Bluechip Fund','UTI Nifty 50 Index Fund','ICICI Prudential Bluechip Fund','Mirae Asset Large Cap Fund','Quant Small Cap Fund','Nippon India Growth Fund','Kotak Emerging Equity Fund','PPFAS Liquid Fund']
+function attachScopedSearch(inputEl,listEl,mode,onPick){
+ if(!inputEl||!listEl)return
+ inputEl.oninput=()=>{
+  const q=inputEl.value.trim().toLowerCase()
+  if(!q){listEl.hidden=true;listEl.replaceChildren();return}
+  let matches=[]
+  if(mode==='fund'){
+   matches=popularFunds.filter(name=>name.toLowerCase().includes(q)).slice(0,6).map(name=>({label:name,sub:'Mutual fund',value:name}))
+  }else{
+   matches=catalogue.filter(([t,n])=>t.toLowerCase().includes(q)||n.toLowerCase().includes(q)).slice(0,6).map(([t,n])=>({label:n,sub:t,value:t}))
+  }
+  if(!matches.length){listEl.hidden=true;listEl.replaceChildren();return}
+  listEl.replaceChildren(...matches.map(m=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.innerHTML='<span>'+m.label+'</span><small>'+m.sub+'</small>'
+   b.onclick=()=>{inputEl.value=m.value;listEl.hidden=true;listEl.replaceChildren();onPick?.(m)}
+   return b
+  }))
+  listEl.hidden=false
+ }
+}
+function renderSipChart(monthly,years,annualReturn){
+ if(!sipSvg||!sipChartTip)return
+ const pts=[]
+ let value=0
+ const monthlyRate=Math.pow(1+annualReturn/100,1/12)
+ for(let y=1;y<=years;y++){
+  for(let m=0;m<12;m++)value=value*monthlyRate+monthly
+  pts.push({y,contributed:monthly*y*12,projected:value})
+ }
+ const maxVal=Math.max(1,...pts.map(p=>Math.max(p.contributed,p.projected)))
+ const w=600,h=155,pad=12,barW=Math.max(4,Math.min(28,(w-pad*2)/years-4))
+ const x=i=>pad+i*((w-pad*2)/years)+((w-pad*2)/years-barW)/2
+ const y=v=>h-18-Math.max(2,((v/maxVal)*(h-34)))
+ const bars=pts.map((p,i)=>{
+  const px=x(i),pyP=y(p.projected),pyC=y(p.contributed)
+  const tip='Year '+p.y+': '+rupees(p.contributed)+' invested · '+rupees(p.projected)+' projected ('+(p.projected>=p.contributed?'+':'')+rupees(p.projected-p.contributed)+')'
+  return '<g class="sipBar" tabindex="0" data-tip="'+tip.replace(/"/g,'&quot;')+'"><rect x="'+px.toFixed(1)+'" y="'+pyP.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+(h-18-pyP).toFixed(1)+'" rx="4" fill="var(--accent)" opacity="0.88"/><rect x="'+px.toFixed(1)+'" y="'+pyC.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+(h-18-pyC).toFixed(1)+'" rx="3" fill="var(--primary)" opacity="0.45"/></g>'
+ }).join('')
+ const labels='<text x="'+pad+'" y="'+(h-3)+'" fill="var(--soft)" font-size="11">Year 1</text><text x="'+(w-pad)+'" y="'+(h-3)+'" text-anchor="end" fill="var(--soft)" font-size="11">Year '+years+'</text>'
+ sipSvg.innerHTML=bars+labels
+ const last=pts.at(-1)
+ sipChartTip.textContent='Hover or tap a bar · Year '+last.y+': '+rupees(last.projected)+' projected'
+ if(sipSvg.querySelectorAll){
+  for(const g of sipSvg.querySelectorAll('.sipBar')){
+   g.onmouseenter=g.onfocus=g.onclick=()=>{sipChartTip.textContent=g.dataset.tip}
+  }
+ }
+}
+sipResult?.addEventListener?.('pointermove',e=>{
+ const r=sipResult.getBoundingClientRect?.()
+ if(!r||!r.width||!r.height)return
+ sipResult.style.setProperty('--px',((e.clientX-r.left)/r.width*100).toFixed(1)+'%')
+ sipResult.style.setProperty('--py',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')
+})
+attachScopedSearch(sipFund,sipFundChoices,'fund')
+attachScopedSearch(sipStock,sipStockChoices,'stock')
+attachScopedSearch(alertQuery,alertChoices,'stock',m=>{
+ alertQuery.value=label(m.value)+' · '+venue(m.value)
+ alarmSymbol.textContent=label(m.value)+' · '+venue(m.value)+' (custom)'
+ alarmStatus.textContent='Alert target set to '+label(m.value)+' for this tab.'
+})
+attachScopedSearch(riskQuery,riskChoices,'stock',m=>{
+ riskQuery.value=label(m.value)+' · '+venue(m.value)
+ copyQuote.textContent='Use '+label(m.value)+' price'
+})
 function calculateSip(){
  try{
   const monthly=Number(sipMonthly.value),years=Number(sipYears.value),rate=Number(sipRate.value)
   if(!sipMonthly.value||!sipYears.value||!sipRate.value)throw Error('Enter monthly contribution, years, and assumed annual return.')
   const result=sipProjection(monthly,years,rate)
   const kind=sipKind.value||'general'
-  const subject=kind==='fund'?(sipFund.value||'').trim()||'Mutual fund':kind==='stock'?(sipStock.value||'').trim()||'Stock':'General SIP estimate'
+  const subject=kind==='fund'?(sipFund.value||'').trim()||'Mutual fund':kind==='stock'?(sipStock.value||'').trim()||label(selected):'General SIP estimate'
   sipHeading.textContent=subject+' · '+rupees(monthly)+'/month for '+years+' year'+(years===1?'':'s')
   sipProjected.textContent=rupees(result.projected)
   sipContributed.textContent=rupees(result.contributed)
   sipGain.textContent=(result.gain>=0?'+':'')+rupees(result.gain)
   sipMeta.textContent='Assumes '+fmt(rate)+'% annual return compounded monthly at month-end. Hypothetical estimate only.'
+  renderSipChart(monthly,years,rate)
   sipResult.hidden=false
   sipStatus.textContent=''
  }catch(error){
