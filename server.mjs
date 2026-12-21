@@ -1,6 +1,102 @@
 const positive = n => Number.isFinite(n) && n > 0
 const sessionSecond = t => (t + 19800) % 86400
 
+const PLANS = {
+ monthly: { label: 'Monthly', amount: 249, totalCount: 120, days: 31 },
+ quarterly: { label: 'Quarterly', amount: 649, totalCount: 40, days: 93 },
+ annual: { label: 'Annual', amount: 1999, totalCount: 10, days: 366 }
+}
+
+const rateBuckets = new Map()
+function allowRate(bucketKey, limit, windowMs = 60000) {
+ const now = Date.now()
+ let list = rateBuckets.get(bucketKey)
+ if (!list) {
+  if (rateBuckets.size > 5000) rateBuckets.clear()
+  list = []
+  rateBuckets.set(bucketKey, list)
+ }
+ const cutoff = now - windowMs
+ while (list.length && list[0] <= cutoff) list.shift()
+ if (list.length >= limit) return false
+ list.push(now)
+ return true
+}
+
+function safeEqualText(a, b) {
+ if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false
+ let diff = 0
+ for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+ return diff === 0
+}
+
+async function hmacHex(secret, data) {
+ const enc = new TextEncoder()
+ const k = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+ const mac = await crypto.subtle.sign('HMAC', k, enc.encode(data))
+ return Array.from(new Uint8Array(mac), b => b.toString(16).padStart(2, '0')).join('')
+}
+
+function parseCookies(header) {
+ const out = {}
+ for (const part of String(header || '').split(';')) {
+  const idx = part.indexOf('=')
+  if (idx < 1) continue
+  const name = part.slice(0, idx).trim()
+  const value = part.slice(idx + 1).trim()
+  if (name) out[name] = value
+ }
+ return out
+}
+
+function billingConfig(env = {}) {
+ const key = String(env.RAZORPAY_KEY_ID || '')
+ const secret = String(env.RAZORPAY_KEY_SECRET || '')
+ const liveRequested = env.BILLING_MODE === 'live'
+ const isTest = key.startsWith('rzp_test_')
+ const isLive = key.startsWith('rzp_live_') && liveRequested
+ const mode = isLive ? 'live' : isTest ? 'test' : 'preview'
+ const plans = {
+  monthly: env.MONTHLY_PLAN || '',
+  quarterly: env.QUARTERLY_PLAN || '',
+  annual: env.ANNUAL_PLAN || ''
+ }
+ const plansReady = Boolean(plans.monthly && plans.quarterly && plans.annual)
+ const configured = Boolean((isTest || isLive) && secret && plansReady)
+ return {
+  key,
+  secret,
+  mode,
+  configured,
+  webhookSecret: String(env.RAZORPAY_WEBHOOK_SECRET || ''),
+  webhookConfigured: Boolean(env.RAZORPAY_WEBHOOK_SECRET),
+  welcomeOfferId: String(env.WELCOME_OFFER_ID || ''),
+  plans
+ }
+}
+
+function isProActive(entitlement) {
+ if (!entitlement) return false
+ const status = entitlement.status || 'active'
+ if (!['active', 'authenticated', 'pending_cancel'].includes(status)) return false
+ return Number(entitlement.expiresAt) > Date.now()
+}
+
+async function readEntitlement(env, account) {
+ if (!/^[a-f0-9]{64}$/.test(account) || !env.PRO_ENTITLEMENTS) return null
+ try {
+  return await env.PRO_ENTITLEMENTS.get(account, { type: 'json' })
+ } catch {
+  return null
+ }
+}
+
+async function writeEntitlement(env, key, value) {
+ if (!env.PRO_ENTITLEMENTS || typeof env.PRO_ENTITLEMENTS.put !== 'function') return false
+ await env.PRO_ENTITLEMENTS.put(key, JSON.stringify(value))
+ return true
+}
+
 function parseQuote(body, symbol, now) {
  const result = body?.chart?.result?.[0]
  const meta = result?.meta
@@ -61,8 +157,8 @@ async function quoteResponse(symbol, requestFeed) {
 async function longHistory(symbol,env,account){
  const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
  if(!/^[a-f0-9]{64}$/.test(account)||!env.PRO_ENTITLEMENTS)return reply({locked:true},403)
- const entitlement=await env.PRO_ENTITLEMENTS.get(account,{type:'json'})
- if(!(Number(entitlement?.expiresAt)>Date.now()))return reply({locked:true},403)
+ const entitlement=await readEntitlement(env,account)
+ if(!isProActive(entitlement))return reply({locked:true},403)
  if(!/^(?:[A-Z0-9&-]{1,24}\.(?:NS|BO)|\^(?:NSEI|NSEBANK|BSESN))$/.test(symbol))return reply({},400)
  try{
   const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(symbol)+'?period1=0&period2='+Math.floor(Date.now()/1000)+'&interval=1mo'
@@ -88,33 +184,217 @@ async function longHistory(symbol,env,account){
  }catch{return reply({message:'Historical prices are unavailable. Try again later.'},503)}
 }
 
+async function handleBilling(req, env, account, baseHeaders) {
+ const json = (body, status = 200) => Response.json(body, { status, headers: baseHeaders })
+ const cfg = billingConfig(env)
+ if (req.method !== 'POST' || !cfg.configured) return json({ error: 'Billing is not configured.' }, 503)
+ if (account === 'guest') return json({ error: 'Sign in with Google to manage Pro.' }, 401)
+ if (!allowRate('billing:' + account, 20, 60000)) return json({ error: 'Too many requests. Try again shortly.' }, 429)
+
+ let payload = {}
+ try { payload = await req.json() } catch { return json({ error: 'Invalid JSON body.' }, 400) }
+ const { plan, action, razorpay_payment_id: paymentId, razorpay_subscription_id: subscriptionId, razorpay_signature: sig } = payload || {}
+ const authHeader = 'Basic ' + btoa(cfg.key + ':' + cfg.secret)
+
+ // 1. Payment signature verification
+ if (paymentId && subscriptionId && typeof sig === 'string') {
+  const expected = await hmacHex(cfg.secret, paymentId + '|' + subscriptionId)
+  if (!safeEqualText(sig.toLowerCase(), expected.toLowerCase())) {
+   return json({ error: 'Invalid payment signature.' }, 403)
+  }
+  const existing = await readEntitlement(env, account)
+  let pending = null
+  if (env.PRO_ENTITLEMENTS) {
+   try { pending = await env.PRO_ENTITLEMENTS.get('sub:' + subscriptionId, { type: 'json' }) } catch {}
+  }
+  if (pending?.account && pending.account !== account) {
+   return json({ error: 'Subscription does not match this account.' }, 403)
+  }
+  const activePlan = pending?.plan && PLANS[pending.plan] ? pending.plan : (existing?.plan && PLANS[existing.plan] ? existing.plan : 'monthly')
+  const expiresAt = Date.now() + PLANS[activePlan].days * 86400000
+  const nextEntitlement = {
+   plan: activePlan,
+   status: 'active',
+   expiresAt,
+   subscriptionId,
+   paymentId,
+   welcomeOfferUsed: Boolean(existing?.welcomeOfferUsed || pending?.welcome),
+   mode: cfg.mode,
+   updatedAt: Date.now()
+  }
+  if (/^[a-f0-9]{64}$/.test(account) && env.PRO_ENTITLEMENTS) {
+   await writeEntitlement(env, account, nextEntitlement)
+  }
+  return json({ verified: true, proActive: true, plan: activePlan, status: 'active', expiresAt, mode: cfg.mode })
+ }
+
+ // 2. Cancel subscription at cycle end
+ if (action === 'cancel') {
+  if (!/^[a-f0-9]{64}$/.test(account)) return json({ error: 'Sign in required.' }, 401)
+  const existing = await readEntitlement(env, account)
+  if (!existing?.subscriptionId) return json({ error: 'No active subscription found.' }, 404)
+  try {
+   const r = await fetch('https://api.razorpay.com/v1/subscriptions/' + encodeURIComponent(existing.subscriptionId) + '/cancel', {
+    method: 'POST',
+    headers: { Authorization: authHeader, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cancel_at_cycle_end: 1 }),
+    signal: AbortSignal.timeout(10000)
+   })
+   if (!r.ok) return json({ error: 'Could not cancel subscription with Razorpay.' }, 502)
+   const updated = { ...existing, status: 'pending_cancel', updatedAt: Date.now() }
+   await writeEntitlement(env, account, updated)
+   return json({ cancelled: true, status: 'pending_cancel', expiresAt: updated.expiresAt })
+  } catch {
+   return json({ error: 'Cancellation request failed. Try again.' }, 502)
+  }
+ }
+
+ // 3. Create subscription
+ const planMeta = PLANS[plan]
+ const plan_id = cfg.plans[plan]
+ if (!planMeta || !plan_id) return json({ error: 'Invalid plan selected.' }, 400)
+ const existing = await readEntitlement(env, account)
+ const requestedWelcome = payload?.welcome === true
+ const welcome = requestedWelcome && !existing?.welcomeOfferUsed
+ if (welcome && !cfg.welcomeOfferId) return json({ error: 'Welcome offer is not configured.' }, 503)
+
+ try {
+  const body = {
+   plan_id,
+   total_count: planMeta.totalCount,
+   notes: { ob_account: account, ob_plan: plan, ob_welcome: welcome ? '1' : '0' }
+  }
+  if (welcome) body.offer_id = cfg.welcomeOfferId
+  const r = await fetch('https://api.razorpay.com/v1/subscriptions', {
+   method: 'POST',
+   headers: { Authorization: authHeader, 'Content-Type': 'application/json' },
+   body: JSON.stringify(body),
+   signal: AbortSignal.timeout(10000)
+  })
+  if (!r.ok) return json({ error: 'Payment provider could not create subscription.' }, 502)
+  const created = await r.json()
+  if (/^[a-f0-9]{64}$/.test(account) && created?.id && env.PRO_ENTITLEMENTS) {
+   await writeEntitlement(env, 'sub:' + created.id, { account, plan, welcome, createdAt: Date.now() })
+  }
+  return json({ key: cfg.key, id: created.id, plan, mode: cfg.mode, welcomeApplied: welcome })
+ } catch {
+  return json({ error: 'Payment provider unreachable. Try again.' }, 502)
+ }
+}
+
+async function handleWebhook(req, env, baseHeaders) {
+ const json = (body, status = 200) => Response.json(body, { status, headers: baseHeaders })
+ const cfg = billingConfig(env)
+ if (req.method !== 'POST' || !cfg.webhookConfigured) return json({ error: 'Webhook is not configured.' }, 503)
+ const sig = req.headers.get('x-razorpay-signature') || ''
+ const raw = await req.text()
+ const expected = await hmacHex(cfg.webhookSecret, raw)
+ if (!sig || !safeEqualText(sig.toLowerCase(), expected.toLowerCase())) {
+  return json({ error: 'Invalid webhook signature.' }, 403)
+ }
+ let evt
+ try { evt = JSON.parse(raw) } catch { return json({ error: 'Invalid webhook payload.' }, 400) }
+ const type = String(evt?.event || '')
+ const entity = evt?.payload?.subscription?.entity
+ const subId = entity?.id
+ if (!subId) return json({ ok: true, ignored: true })
+
+ let account = entity?.notes?.ob_account || ''
+ let plan = entity?.notes?.ob_plan || 'monthly'
+ let welcome = entity?.notes?.ob_welcome === '1'
+ if ((!account || !/^[a-f0-9]{64}$/.test(account)) && env.PRO_ENTITLEMENTS) {
+  try {
+   const mapped = await env.PRO_ENTITLEMENTS.get('sub:' + subId, { type: 'json' })
+   if (mapped?.account) { account = mapped.account; plan = mapped.plan || plan; welcome = Boolean(mapped.welcome) }
+  } catch {}
+ }
+ if (!/^[a-f0-9]{64}$/.test(account) || !env.PRO_ENTITLEMENTS) return json({ ok: true, unmapped: true })
+
+ const existing = await readEntitlement(env, account)
+ const activePlan = PLANS[plan] ? plan : (existing?.plan && PLANS[existing.plan] ? existing.plan : 'monthly')
+ const periodEndMs = Number(entity?.current_end) > 0 ? Number(entity.current_end) * 1000 : Date.now() + PLANS[activePlan].days * 86400000
+
+ if (type === 'subscription.activated' || type === 'subscription.charged') {
+  await writeEntitlement(env, account, {
+   ...(existing || {}),
+   plan: activePlan,
+   status: 'active',
+   expiresAt: periodEndMs,
+   subscriptionId: subId,
+   welcomeOfferUsed: Boolean(existing?.welcomeOfferUsed || welcome),
+   mode: cfg.mode,
+   updatedAt: Date.now()
+  })
+ } else if (type === 'subscription.cancelled') {
+  await writeEntitlement(env, account, {
+   ...(existing || {}),
+   plan: activePlan,
+   status: Number(entity?.current_end) * 1000 > Date.now() ? 'pending_cancel' : 'cancelled',
+   expiresAt: Number(entity?.current_end) > 0 ? Number(entity.current_end) * 1000 : (existing?.expiresAt || 0),
+   subscriptionId: subId,
+   updatedAt: Date.now()
+  })
+ } else if (['subscription.halted', 'subscription.expired', 'subscription.completed'].includes(type)) {
+  await writeEntitlement(env, account, {
+   ...(existing || {}),
+   plan: activePlan,
+   status: type.split('.')[1],
+   expiresAt: 0,
+   subscriptionId: subId,
+   updatedAt: Date.now()
+  })
+ }
+ return json({ ok: true, event: type })
+}
+
 export default {async fetch(req,env={}){
  const url=new URL(req.url),path=url.pathname
+ const isHttps=url.protocol==='https:'
  const {GOOGLE_CLIENT_ID:id,GOOGLE_CLIENT_SECRET:secret,SESSION_SECRET:key}=env
  const configured=!!(id&&secret&&key?.length>=32)
- const cookies=Object.fromEntries((req.headers.get('Cookie')||'').split(';').map(v=>v.trim().split('=')))
- const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}
- const cookie=(name,value,seconds)=>'__Host-ob-'+name+'='+value+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+seconds
+ const cookies=parseCookies(req.headers.get('Cookie'))
+ const headers={
+  'Cache-Control':'private, no-store',
+  'Referrer-Policy':'no-referrer',
+  'X-Content-Type-Options':'nosniff',
+  'X-Frame-Options':'DENY',
+  'Permissions-Policy':'camera=(), microphone=(), geolocation=()'
+ }
+ if(isHttps)headers['Strict-Transport-Security']='max-age=31536000; includeSubDomains'
+ const cookie=(name,value,seconds)=>(isHttps?'__Host-ob-':'ob-')+name+'='+value+'; Path=/;'+(isHttps?' Secure;':'')+' HttpOnly; SameSite=Lax; Max-Age='+seconds
+ const flowCookieName=(isHttps?'__Host-ob-':'ob-')+'flow'
+ const sessionCookieName=(isHttps?'__Host-ob-':'ob-')+'session'
  const redirect=(location,...values)=>{
   const h=new Headers({...headers,Location:location})
   for(const v of values)h.append('Set-Cookie',v)
   return new Response(null,{status:303,headers:h})
  }
- const fail=()=>redirect('/?login=failed',cookie('flow','',0))
+ const fail=(reason='failed')=>redirect('/?login='+reason,cookie('flow','',0))
  const callback=url.origin+'/auth/callback'
- const sign=async data=>{
-  const enc=new TextEncoder()
-  const k=await crypto.subtle.importKey('raw',enc.encode(key),{name:'HMAC',hash:'SHA-256'},false,['sign'])
-  const mac=await crypto.subtle.sign('HMAC',k,enc.encode(data))
-  return Array.from(new Uint8Array(mac),b=>b.toString(16).padStart(2,'0')).join('')
- }
+ const sign=data=>hmacHex(key,data)
  const clear=cookie('session','',0)
+ const bill=billingConfig(env)
+
+ if(path==='/favicon.ico')return new Response(null,{status:204,headers:{'Cache-Control':'public, max-age=86400'}})
+ if(path==='/robots.txt')return new Response('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /auth/\n',{headers:{'Content-Type':'text/plain;charset=utf-8','Cache-Control':'public, max-age=3600'}})
+ if(path==='/api/health'){
+  return Response.json({
+   status:'ok',
+   authConfigured:configured,
+   billingConfigured:bill.configured,
+   billingMode:bill.mode,
+   webhookConfigured:bill.webhookConfigured,
+   entitlementsConfigured:Boolean(env.PRO_ENTITLEMENTS)
+  },{headers})
+ }
  if(path==='/auth/logout'){
-  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin)return new Response(null,{status:403})
+  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin)return new Response(null,{status:403,headers})
   return redirect('/',clear,cookie('flow','',0))
  }
  if(path.startsWith('/auth/')&&!configured)return new Response('Google sign-in needs configuration.',{status:503,headers})
  if(path==='/auth/google'){
+  const clientIp=req.headers.get('cf-connecting-ip')||req.headers.get('x-forwarded-for')||'local'
+  if(!allowRate('auth:'+clientIp,30,60000))return new Response('Too many sign-in attempts.',{status:429,headers})
   const state=crypto.randomUUID(),verifier=crypto.randomUUID()+crypto.randomUUID()
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
   const challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
@@ -122,29 +402,49 @@ export default {async fetch(req,env={}){
   return redirect('https://accounts.google.com/o/oauth2/v2/auth?'+query,cookie('flow',state+'.'+verifier,600))
  }
  if(path==='/auth/callback'){
-  const [state,verifier]=(cookies['__Host-ob-flow']||'').split('.')
+  if(url.searchParams.get('error')==='access_denied')return fail('cancelled')
+  const [state,verifier]=(cookies[flowCookieName]||'').split('.')
   const code=url.searchParams.get('code')
-  if(!code||!state||!verifier||url.searchParams.get('state')!==state)return fail()
+  const gotState=url.searchParams.get('state')||''
+  if(!code||!state||!verifier||!safeEqualText(gotState,state))return fail('failed')
   try{
    const r=await fetch('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',body:new URLSearchParams({client_id:id,client_secret:secret,code,code_verifier:verifier,redirect_uri:callback,grant_type:'authorization_code'})})
-   if(!r.ok)return fail()
+   if(!r.ok)return fail('failed')
    const token=(await r.json()).access_token
-   if(!token)return fail()
+   if(!token)return fail('failed')
    const info=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{redirect:'error',headers:{Authorization:'Bearer '+token}})
-   if(!info.ok)return fail()
+   if(!info.ok)return fail('failed')
    const {sub}=await info.json()
-   if(!sub||typeof sub!=='string')return fail()
+   if(!sub||typeof sub!=='string')return fail('failed')
    const data=await sign('google:'+sub)+'.'+(Date.now()+28800000)
    return redirect('/?welcome=1',cookie('session',data+'.'+await sign(data),28800),cookie('flow','',0))
-  }catch{return fail()}
+  }catch{return fail('failed')}
  }
  let expiry=0,account=configured?'guest':'preview'
  if(configured){
-  const [uid,exp,signature]=(cookies['__Host-ob-session']||'').split('.')
-  if(/^[0-9a-f]{64}$/.test(uid)&&Number(exp)>Date.now()&&signature===await sign(uid+'.'+exp)){account=uid;expiry=Number(exp)}
+  const [uid,exp,signature]=(cookies[sessionCookieName]||'').split('.')
+  if(/^[0-9a-f]{64}$/.test(uid)&&Number(exp)>Date.now()&&safeEqualText(signature||'',await sign(uid+'.'+exp))){account=uid;expiry=Number(exp)}
  }else if(id||secret||key)return new Response('Sign-in settings incomplete.',{status:503,headers})
+ if(path==='/api/me'){
+  const entitlement=await readEntitlement(env,account)
+  const proActive=isProActive(entitlement)
+  return Response.json({
+   account,
+   signedIn:/^[0-9a-f]{64}$/.test(account),
+   preview:account==='preview',
+   proActive,
+   plan:proActive?(entitlement.plan||'monthly'):null,
+   status:entitlement?.status||(proActive?'active':'free'),
+   expiresAt:proActive?Number(entitlement.expiresAt):0,
+   welcomeOfferEligible:!entitlement?.welcomeOfferUsed,
+   authConfigured:configured,
+   billingConfigured:bill.configured,
+   billingMode:bill.mode
+  },{headers})
+ }
  if(path==='/api/long-verdict')return longHistory(url.searchParams.get('s'),env,account)
- if(path==='/api/billing')return new Response(null,{status:503})
+ if(path==='/api/billing/webhook')return handleWebhook(req,env,headers)
+ if(path==='/api/billing')return handleBilling(req,env,account,headers)
  if(path==='/quotes')return account==='guest'?new Response(null,{status:401,headers}):quoteResponse(url.searchParams.get('s'),fetch)
  return new Response(page.replace('data-expiry="0"','data-expiry="'+expiry+'"').replace('data-account="preview"','data-account="'+account+'"'),{headers:{...headers,'content-type':'text/html;charset=utf-8'}})
 }}

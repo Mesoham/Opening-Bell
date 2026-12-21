@@ -674,3 +674,108 @@ assert.equal(run("parseSipStatement('Scheme,Monthly,Invested,Current\\nNifty 50 
 assert.equal(run("parseSipStatement('Scheme,Monthly,Invested,Current\\nNifty 50 Index Fund,5000,60000,68500')[0].monthly"),5000)
 assert.throws(()=>run("parseSipStatement('Wrong,Header\\nA,1')"))
 console.log('SIP calculator and SIP statement import tests passed')
+
+// Launch readiness: health, OAuth cancel/incomplete env, security headers, billing, webhooks & entitlements
+const memKvData=new Map()
+const memKv={
+ async get(k,opts){const v=memKvData.get(k);return v===undefined?null:opts?.type==='json'?JSON.parse(v):v},
+ async put(k,v){memKvData.set(k,typeof v==='string'?v:JSON.stringify(v))}
+}
+const launchEnv={
+ GOOGLE_CLIENT_ID:'unit-id',
+ GOOGLE_CLIENT_SECRET:'unit-secret',
+ SESSION_SECRET:'s'.repeat(40),
+ RAZORPAY_KEY_ID:'rzp_test_unit',
+ RAZORPAY_KEY_SECRET:'rzp_secret_unit',
+ RAZORPAY_WEBHOOK_SECRET:'wh_secret_unit',
+ MONTHLY_PLAN:'plan_m',
+ QUARTERLY_PLAN:'plan_q',
+ ANNUAL_PLAN:'plan_a',
+ WELCOME_OFFER_ID:'offer_25',
+ PRO_ENTITLEMENTS:memKv
+}
+const launchFetch=(path,opts,env=launchEnv)=>worker.fetch(new Request(origin+path,opts),env)
+const {createHmac}=await import('node:crypto')
+const healthRes=await launchFetch('/api/health')
+assert.equal(healthRes.status,200)
+assert.equal(healthRes.headers.get('X-Frame-Options'),'DENY')
+assert.equal(healthRes.headers.get('X-Content-Type-Options'),'nosniff')
+assert.ok(healthRes.headers.get('Strict-Transport-Security'))
+const healthJson=await healthRes.json()
+assert.equal(healthJson.authConfigured,true)
+assert.equal(healthJson.billingConfigured,true)
+assert.equal(healthJson.billingMode,'test')
+assert.equal(healthJson.webhookConfigured,true)
+assert.equal(healthJson.entitlementsConfigured,true)
+assert.ok(!JSON.stringify(healthJson).includes('unit-secret'))
+assert.equal((await launchFetch('/favicon.ico')).status,204)
+assert.match(await (await launchFetch('/robots.txt')).text(),/Disallow: \/api\//)
+// Incomplete OAuth env fails closed
+assert.equal((await launchFetch('/',{},{GOOGLE_CLIENT_ID:'only-id'})).status,503)
+// OAuth user cancellation redirects to /?login=cancelled
+const cancelStart=await launchFetch('/auth/google')
+const cancelFlow=cancelStart.headers.get('set-cookie').split(';')[0]
+const cancelCb=await launchFetch('/auth/callback?error=access_denied',{headers:{cookie:cancelFlow}})
+assert.equal(cancelCb.headers.get('location'),'/?login=cancelled')
+// Live key without BILLING_MODE=live fails closed (503)
+assert.equal((await launchFetch('/api/billing',{method:'POST',body:'{}'},{...launchEnv,RAZORPAY_KEY_ID:'rzp_live_123'})).status,503)
+// Guest cannot subscribe (401)
+assert.equal((await launchFetch('/api/billing',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plan:'monthly'})})).status,401)
+// Authenticated billing + verification + webhook lifecycle
+const prevFetch=globalThis.fetch
+try{
+ globalThis.fetch=async(url)=>{
+  if(url.endsWith('/token'))return Response.json({access_token:'tok'})
+  if(url.endsWith('/userinfo'))return Response.json({sub:'launch-user-1'})
+  if(url.includes('/v1/subscriptions/')&&url.endsWith('/cancel'))return Response.json({status:'cancelled'})
+  if(url.endsWith('/v1/subscriptions'))return Response.json({id:'sub_test_001'})
+  return Response.json({}, {status:404})
+ }
+ const sStart=await launchFetch('/auth/google')
+ const sUrl=new URL(sStart.headers.get('location'))
+ const sFlow=sStart.headers.get('set-cookie').split(';')[0]
+ const sCb=await launchFetch('/auth/callback?state='+sUrl.searchParams.get('state')+'&code=ok',{headers:{cookie:sFlow}})
+ const sCookie=sCb.headers.getSetCookie()[0].split(';')[0]
+ // /api/me shows Free before paying
+ const meFree=await (await launchFetch('/api/me',{headers:{cookie:sCookie}})).json()
+ assert.equal(meFree.signedIn,true)
+ assert.equal(meFree.proActive,false)
+ assert.equal(meFree.welcomeOfferEligible,true)
+ // Create subscription with welcome offer
+ const createRes=await launchFetch('/api/billing',{method:'POST',headers:{cookie:sCookie,'content-type':'application/json'},body:JSON.stringify({plan:'quarterly',welcome:true})})
+ assert.equal(createRes.status,200)
+ const created=await createRes.json()
+ assert.equal(created.id,'sub_test_001')
+ assert.equal(created.welcomeApplied,true)
+ // Invalid payment signature rejected
+ const badVerify=await launchFetch('/api/billing',{method:'POST',headers:{cookie:sCookie,'content-type':'application/json'},body:JSON.stringify({razorpay_payment_id:'pay_1',razorpay_subscription_id:'sub_test_001',razorpay_signature:'deadbeef'})})
+ assert.equal(badVerify.status,403)
+ // Valid payment signature activates Pro entitlement
+ const validSig=createHmac('sha256',launchEnv.RAZORPAY_KEY_SECRET).update('pay_1|sub_test_001').digest('hex')
+ const okVerify=await launchFetch('/api/billing',{method:'POST',headers:{cookie:sCookie,'content-type':'application/json'},body:JSON.stringify({razorpay_payment_id:'pay_1',razorpay_subscription_id:'sub_test_001',razorpay_signature:validSig})})
+ assert.equal(okVerify.status,200)
+ const okJson=await okVerify.json()
+ assert.equal(okJson.verified,true)
+ assert.equal(okJson.proActive,true)
+ assert.equal(okJson.plan,'quarterly')
+ // /api/me now reports Pro active and welcome offer already used
+ const mePro=await (await launchFetch('/api/me',{headers:{cookie:sCookie}})).json()
+ assert.equal(mePro.proActive,true)
+ assert.equal(mePro.plan,'quarterly')
+ assert.equal(mePro.welcomeOfferEligible,false)
+ // Cancel subscription keeps access through period end as pending_cancel
+ const cancelRes=await launchFetch('/api/billing',{method:'POST',headers:{cookie:sCookie,'content-type':'application/json'},body:JSON.stringify({action:'cancel'})})
+ assert.equal(cancelRes.status,200)
+ assert.equal((await cancelRes.json()).status,'pending_cancel')
+ // Webhook rejects bad signature
+ assert.equal((await launchFetch('/api/billing/webhook',{method:'POST',headers:{'x-razorpay-signature':'bad'},body:'{}'})).status,403)
+ // Webhook expired revokes Pro access
+ const whBody=JSON.stringify({event:'subscription.expired',payload:{subscription:{entity:{id:'sub_test_001',notes:{ob_account:mePro.account,ob_plan:'quarterly'}}}}})
+ const whSig=createHmac('sha256',launchEnv.RAZORPAY_WEBHOOK_SECRET).update(whBody).digest('hex')
+ const whRes=await launchFetch('/api/billing/webhook',{method:'POST',headers:{'x-razorpay-signature':whSig,'content-type':'application/json'},body:whBody})
+ assert.equal(whRes.status,200)
+ const meExpired=await (await launchFetch('/api/me',{headers:{cookie:sCookie}})).json()
+ assert.equal(meExpired.proActive,false)
+ assert.equal((await launchFetch('/api/long-verdict?s=TCS.NS',{headers:{cookie:sCookie}})).status,403)
+}finally{globalThis.fetch=prevFetch}
+console.log('Health, security headers, OAuth cancel, billing verification, cancellation and webhook tests passed')

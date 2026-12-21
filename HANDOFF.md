@@ -26,7 +26,8 @@ Active shared folder: `D:\Antigravity\Opening-Bell` (has its own Git repo; see `
   - Added regression tests in `test.mjs` (`SIP calculator and SIP statement import tests passed`), rebuilt `public/index.html` and `dist/server/index.js`, verified `node android/package.mjs`, and verified all flows live on `http://localhost:3000`.
 
 ## Next requested change
-- *(Add the next task here before switching between Codex and Antigravity.)*
+- **v1.0 code-level launch prep is complete** (see `LAUNCH_CHECKLIST.md` for full details).
+- When back, configure external secrets/dashboards (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `RAZORPAY_*`, `PRO_ENTITLEMENTS` KV binding), review live billing policy text & market-data licensing, and rebuild the signed Android APK via `android/build.sh`.
 
 ## What does not move with the repo
 Google sign-in and live Pro activation are not configured in this preview. Hosted environment variables, account/entitlement storage, browser-local user data, signing keystore, API keys, and chat history are excluded. Keep all secrets and Android signing files out of the repository and out of agent prompts. Before any live launch, verify market-data licensing, authentication, and billing.
