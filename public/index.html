@@ -1970,23 +1970,25 @@ function openPolicy(index=0){
  legalChoice.focus({preventScroll:true})
 }
 function showRates(){
- surprise.hidden=welcome
- discountNote.textContent=welcome?'New subscribers save 25% on the first payment.':''
- pay.classList?.toggle('revealed',welcome)
+ const eligible=proState.welcomeOfferEligible!==false&&!proState.proActive
+ surprise.hidden=welcome||!eligible
+ discountNote.textContent=welcome&&eligible?'New subscribers save 25% on the first payment.':''
+ pay.classList?.toggle('revealed',welcome&&eligible)
  planCards.replaceChildren()
  for(const [key,title,cost] of rates){
   const btn=document.createElement('button')
   const months={monthly:1,quarterly:3,annual:12}[key]
   const savings=rates[0][2]*months-cost
   const interval=months===1?'Every month':months===3?'Every 3 months':'Every year'
-  const detail=welcome?'Then '+rupees(cost):savings?'Save ₹'+savings+' vs monthly':''
-  btn.innerHTML='<span><b>'+title+'</b><small>'+interval+'</small></span><span>'+rupees(cost*(welcome?.75:1))+'<small>'+detail+'</small></span>'
+  const discounted=welcome&&eligible
+  const detail=discounted?'Then '+rupees(cost):savings?'Save ₹'+savings+' vs monthly':''
+  btn.innerHTML='<span><b>'+title+'</b><small>'+interval+'</small></span><span>'+rupees(cost*(discounted?.75:1))+'<small>'+detail+'</small></span>'
   btn.onclick=()=>checkout(key)
   planCards.append(btn)
  }
 }
-function plans(){showRates();applyProUi();pay.showModal();pay.scrollTop=0}
-surprise.onclick=()=>{if(proState.welcomeOfferEligible===false)return;welcome=true;save('offer',true);showRates();planCards.firstChild?.focus()}
+function plans(){welcome=false;showRates();applyProUi();pay.showModal();pay.scrollTop=0}
+surprise.onclick=()=>{if(proState.welcomeOfferEligible===false||proState.proActive)return;welcome=true;showRates();planCards.firstChild?.focus()}
 cancelPro.onclick=cancelSubscription
 
 creatorLink.onclick=()=>window.BellFiles?.creator?window.BellFiles.creator():window.open('https://mesoham.github.io/Portfolio/','_blank','noopener,noreferrer')
