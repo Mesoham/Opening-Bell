@@ -899,6 +899,49 @@ function applyProUi(){
   feedback.textContent='Preview only. Live purchases are unavailable.'
  }
 }
+let syncTimer=0,syncBusy=false,syncApplying=false
+function collectSyncData(){
+ const out={}
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i)
+   if(k&&k.startsWith('ob_')||k==='openingBellBackup')out[k]=localStorage.getItem(k)
+   else if(k&&/^(watch|alerts|portfolio|sips|sipCalc|risk|theme|mode|offer|tutorial|recent)/i.test(k))out[k]=localStorage.getItem(k)
+  }
+ }catch{}
+ return out
+}
+async function pushCloudSync(){
+ if(!proState.signedIn||syncApplying||syncBusy)return
+ try{
+  syncBusy=true
+  await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:collectSyncData()})})
+ }catch{}finally{syncBusy=false}
+}
+function scheduleCloudSync(){
+ if(!proState.signedIn||syncApplying)return
+ clearTimeout(syncTimer)
+ syncTimer=setTimeout(pushCloudSync,900)
+}
+async function pullCloudSync(){
+ if(!proState.signedIn||syncBusy)return
+ try{
+  syncBusy=true
+  const r=await fetch('/api/sync',{cache:'no-store'})
+  if(!r.ok)return
+  const payload=await r.json()
+  if(!payload?.data||typeof payload.data!=='object')return
+  const remoteTs=Number(payload.updatedAt)||0
+  const localTs=Number(localStorage.getItem('ob_sync_ts'))||0
+  if(remoteTs<=localTs)return
+  syncApplying=true
+  for(const [k,v] of Object.entries(payload.data)){
+   if(typeof v==='string'&&k!=='ob_sync_ts')localStorage.setItem(k,v)
+  }
+  localStorage.setItem('ob_sync_ts',String(remoteTs))
+  syncApplying=false
+ }catch{syncApplying=false}finally{syncBusy=false}
+}
 async function syncAccountState(){
  try{
   const r=await fetch('/api/me',{cache:'no-store'})
@@ -909,6 +952,20 @@ async function syncAccountState(){
   if(emailEl){if(state.signedIn&&state.email){emailEl.textContent='Signed in as: '+state.email;emailEl.hidden=false}else{emailEl.textContent='';emailEl.hidden=true}}
   if(state.welcomeOfferEligible===false)welcome=false
   applyProUi()
+  if(state.signedIn){
+   if(!window.__obSyncHooked){
+    window.__obSyncHooked=true
+    try{
+     const origSet=localStorage.setItem.bind(localStorage)
+     localStorage.setItem=(k,v)=>{origSet(k,v);if(k!=='ob_sync_ts')scheduleCloudSync()}
+     const origRem=localStorage.removeItem.bind(localStorage)
+     localStorage.removeItem=(k)=>{origRem(k);if(k!=='ob_sync_ts')scheduleCloudSync()}
+    }catch{}
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pullCloudSync()})
+    window.addEventListener('focus',()=>pullCloudSync())
+   }
+   await pullCloudSync()
+  }
  }catch{}
 }
 async function cancelSubscription(){

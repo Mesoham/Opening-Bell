@@ -451,9 +451,15 @@ export default {async fetch(req,env={}){
    if(!info.ok)return fail('failed')
    const {sub,email}=await info.json()
    if(!sub||typeof sub!=='string')return fail('failed')
-   const data=await sign('google:'+sub)+'.'+(Date.now()+28800000)
+   const accountId=await sign('google:'+sub)
+   const data=accountId+'.'+(Date.now()+28800000)
    const cookiesOut=[cookie('session',data+'.'+await sign(data),28800),cookie('flow','',0)]
-   if(typeof email==='string'&&email.includes('@'))cookiesOut.push(cookie('email',encodeURIComponent(email.slice(0,254)),28800))
+   if(typeof email==='string'&&email.includes('@')){
+    const cleanEmail=email.slice(0,254)
+    cookiesOut.push(cookie('email',encodeURIComponent(cleanEmail),28800))
+    const store=resolveEntitlementsStore(env)
+    if(store){try{await store.put('email:'+accountId,JSON.stringify({email:cleanEmail,updatedAt:Date.now()}))}catch{}}
+   }
    return redirect('/?welcome=1',...cookiesOut)
   }catch{return fail('failed')}
  }
@@ -465,9 +471,14 @@ export default {async fetch(req,env={}){
  if(path==='/api/me'){
   const entitlement=await readEntitlement(env,account)
   const proActive=isProActive(entitlement)
+  let userEmail=(/^[0-9a-f]{64}$/.test(account)&&cookies[(isHttps?'__Host-ob-':'ob-')+'email'])?decodeURIComponent(cookies[(isHttps?'__Host-ob-':'ob-')+'email']):null
+  if(!userEmail&&/^[0-9a-f]{64}$/.test(account)){
+   const store=resolveEntitlementsStore(env)
+   if(store){try{const rec=await store.get('email:'+account,{type:'json'});if(rec?.email)userEmail=rec.email}catch{}}
+  }
   return Response.json({
    account,
-   email:(/^[0-9a-f]{64}$/.test(account)&&cookies[(isHttps?'__Host-ob-':'ob-')+'email'])?decodeURIComponent(cookies[(isHttps?'__Host-ob-':'ob-')+'email']):null,
+   email:userEmail,
    signedIn:/^[0-9a-f]{64}$/.test(account),
    preview:account==='preview',
    proActive,
@@ -479,6 +490,29 @@ export default {async fetch(req,env={}){
    billingConfigured:bill.configured,
    billingMode:bill.mode
   },{headers})
+ }
+ if(path==='/api/sync'){
+  if(!/^[0-9a-f]{64}$/.test(account))return Response.json({error:'Sign in required.'},{status:401,headers})
+  const store=resolveEntitlementsStore(env)
+  if(!store)return Response.json({error:'Cloud sync store not configured.'},{status:503,headers})
+  const syncKey='sync:'+account
+  if(req.method==='GET'){
+   try{
+    const rec=await store.get(syncKey,{type:'json'})
+    return Response.json({data:rec?.data||null,updatedAt:Number(rec?.updatedAt)||0},{headers})
+   }catch{return Response.json({data:null,updatedAt:0},{headers})}
+  }
+  if(req.method==='POST'){
+   const text=await req.text()
+   if(text.length>500000)return Response.json({error:'Payload too large.'},{status:413,headers})
+   let body
+   try{body=JSON.parse(text)}catch{return Response.json({error:'Invalid JSON.'},{status:400,headers})}
+   if(!body||typeof body.data!=='object'||!body.data)return Response.json({error:'Missing data.'},{status:400,headers})
+   const updatedAt=Date.now()
+   await store.put(syncKey,JSON.stringify({data:body.data,updatedAt}))
+   return Response.json({ok:true,updatedAt},{headers})
+  }
+  return new Response(null,{status:405,headers})
  }
  if(path==='/api/long-verdict')return longHistory(url.searchParams.get('s'),env,account)
  if(path==='/api/billing/webhook')return handleWebhook(req,env,headers)
