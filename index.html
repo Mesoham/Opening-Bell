@@ -690,8 +690,8 @@ dialog[open]{background:var(--lg-bg),var(--lg-card)!important;border-color:var(-
 <div id=proActiveBox hidden><p id=proActiveText></p><button id=cancelPro type=button>Cancel at period end</button></div>
 <div id=signInPrompt hidden><p>Sign in with Google to subscribe and sync your Pro access across sessions.</p><form action="/auth/google" method=get><button class="button primary">Sign in with Google</button></form></div>
 <div class=tiers>
-<div><b>Free · ₹0</b><ul><li>Watchlists &amp; alerts</li><li>Reports &amp; stock comparisons</li><li>SIP calculator &amp; position size</li><li>Local portfolio tracking</li></ul></div>
-<div><b>✦ Pro · All Free features</b><ul><li>Long-term stock verdicts &amp; monthly trends</li><li>Target allocation review &amp; rebalancing</li><li>Buy, hold or trim scenario modeling</li><li>SIP growth planner &amp; projections</li><li>Unlimited watchlist &amp; custom alerts</li><li>Full CSV statement imports &amp; exports</li><li>Priority session refresh &amp; JSON backups</li></ul></div>
+<div><b>Free · ₹0</b><ul><li>Up to 10 watchlist stocks</li><li>Up to 3 price alerts</li><li>Compare 2 stocks</li><li>SIP calculator (up to 15 years)</li><li>Position size calculator</li><li>Up to 10 portfolio holdings</li></ul></div>
+<div><b>✦ Pro · All Free features unlocked</b><ul><li>Unlimited watchlist &amp; price alerts</li><li>Multi-stock comparison (2+ stocks)</li><li>SIP calculator up to 50 years &amp; growth planner</li><li>Unlimited portfolio holdings &amp; CSV imports</li><li>Long-term stock verdicts &amp; monthly trends</li><li>Target allocation review &amp; rebalancing</li><li>Priority session refresh &amp; JSON backups</li></ul></div>
 </div>
 <button id=surprise>✦ Click to get a surprise</button>
 <p id=discountNote role=status></p>
@@ -1011,6 +1011,7 @@ async function openLongReport(){
 function toggleStar(){
  const ticker=base(selected)
  if(stocks.includes(ticker)){editWatch(ticker,'remove');return}
+ if(!proState.proActive&&stocks.length>=10){inform('Free plan includes up to 10 watchlist stocks. Upgrade to Pro for unlimited.');plans();return}
  stocks.unshift(ticker);rememberWatch();renderEditor();draw();subscribe()
 }
 function draw(){
@@ -2227,6 +2228,7 @@ function calculateSip(){
  try{
   const monthly=Number(sipMonthly.value),years=Number(sipYears.value),rate=Number(sipRate.value)
   if(!sipMonthly.value||!sipYears.value||!sipRate.value)throw Error('Enter monthly contribution, years, and assumed annual return.')
+  if(!proState.proActive&&years>15){sipStatus.textContent='Free plan supports SIP projections up to 15 years. Upgrade to Pro for up to 50 years.';plans();return}
   const result=sipProjection(monthly,years,rate)
   const kind=sipKind.value||'general'
   const subject=kind==='fund'?(sipFund.value||'').trim()||'Mutual fund':kind==='stock'?(sipStock.value||'').trim()||label(selected):'General SIP estimate'
@@ -2331,6 +2333,7 @@ pfForm.onsubmit=e=>{
  try{
   const h=holding(...[pfType,pfName,pfUnits,pfCost,pfValue,pfMonthly,pfTarget].map(x=>x.value))
   if(positions.some((p,i)=>p.key===h.key&&editing!==i)){pfStatus.textContent='Already tracked. Edit the existing holding.';return}
+  if(editing<0&&!proState.proActive&&positions.length>=10){pfStatus.textContent='Free plan includes up to 10 portfolio holdings. Upgrade to Pro for unlimited.';plans();return}
   if(editing<0)positions.push(h)
   else{
    const old=positions[editing]
