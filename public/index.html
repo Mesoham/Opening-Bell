@@ -620,6 +620,14 @@ button:not(:disabled){transition:transform .16s cubic-bezier(.22,1,.36,1),box-sh
 button:not(:disabled):not(#stockStar):not(#pageEnd button):hover{transform:translateY(-1.5px);filter:brightness(1.06);box-shadow:0 8px 22px -12px #596de699}
 button:not(:disabled):active{transform:scale(.95)!important;filter:brightness(.95)}
 #home #stockStar:hover{transform:scale(1.16);filter:drop-shadow(0 0 8px var(--accent))}
+#goPro,#proButton,#surprise{position:relative;overflow:hidden}
+#goPro:after,#proButton:after,#surprise:after{content:'';position:absolute;top:-50%;left:-60%;width:45%;height:200%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);pointer-events:none;opacity:0}
+#goPro:hover:after,#proButton:hover:after,#surprise:hover:after{opacity:1;animation:obShimmer .75s ease forwards}
+#goPro:hover,#proButton:hover{transform:translateY(-2px) scale(1.03)!important;box-shadow:0 12px 28px -8px rgba(255,188,104,.75)!important}
+#surprise:hover{transform:translateY(-2px) scale(1.025)!important;border-color:#ffbc68!important;box-shadow:0 12px 28px -8px rgba(255,188,104,.65)!important}
+@keyframes obShimmer{from{left:-60%}to{left:130%}}
+@keyframes obConfetti{0%{transform:translate(0,0) rotate(0deg) scale(1);opacity:1}100%{transform:translate(var(--cx),var(--cy)) rotate(var(--cr)) scale(.6);opacity:0}}
+.obConfettiDot{position:fixed;top:50%;left:50%;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:99999;animation:obConfetti 1.1s cubic-bezier(.16,1,.3,1) forwards}
 dialog[open]{background:var(--lg-bg),var(--lg-card)!important;border-color:var(--lg-border)!important;box-shadow:var(--lg-spec),0 28px 70px -20px rgba(0,0,0,.7)!important;backdrop-filter:blur(32px) saturate(175%)!important;-webkit-backdrop-filter:blur(32px) saturate(175%)!important}
 </style></head><body data-account="preview" data-expiry="0"><div id=launch aria-hidden="true"><div class=halo><svg class="bellMark" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 10a3 3 0 0 1 6 0v3M10 47c12-12 0-34 22-34s10 22 22 34Z" fill="currentColor" fill-opacity=".14"/><path d="M26 53q6 9 12 0M22 36l7-7 5 4 8-10M7 26q1-7 6-12M57 26q-1-7-6-12"/></svg></div><b>Opening <em>Bell.</em></b><small>Follow the market. Know your holdings.</small></div><a id=skipSearch href="#symbol">Skip to stock search</a>
 <dialog id=welcomeBox aria-labelledby=welcomeHeading>
@@ -2101,7 +2109,24 @@ function showRates(){
  }
 }
 function plans(){welcome=false;showRates();applyProUi();pay.showModal();pay.scrollTop=0}
-surprise.onclick=()=>{if(proState.welcomeOfferEligible===false||proState.proActive)return;welcome=true;showRates();planCards.firstChild?.focus()}
+function launchConfetti(){
+ if(typeof document==='undefined'||!document.body||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const colors=['#ffbc68','#ffe4a2','#a9bdff','#72d7b1','#ff9cae','#c084fc']
+ for(let i=0;i<36;i++){
+  const el=document.createElement('span')
+  el.className='obConfettiDot'
+  const angle=(Math.PI*2*i)/36+(Math.random()-.5)*.25
+  const dist=90+Math.random()*170
+  el.style.background=colors[i%colors.length]
+  el.style.borderRadius=i%3===0?'50%':'2px'
+  el.style.setProperty('--cx',Math.cos(angle)*dist+'px')
+  el.style.setProperty('--cy',(Math.sin(angle)*dist-40)+'px')
+  el.style.setProperty('--cr',(Math.random()*720-360)+'deg')
+  document.body.append(el)
+  setTimeout(()=>el.remove?.(),1150)
+ }
+}
+surprise.onclick=()=>{if(proState.welcomeOfferEligible===false||proState.proActive)return;welcome=true;launchConfetti();showRates();planCards.firstChild?.focus()}
 cancelPro.onclick=cancelSubscription
 
 creatorLink.onclick=()=>window.BellFiles?.creator?window.BellFiles.creator():window.open('https://mesoham.github.io/Portfolio/','_blank','noopener,noreferrer')
