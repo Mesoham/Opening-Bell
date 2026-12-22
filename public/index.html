@@ -684,10 +684,12 @@ dialog[open]{background:var(--lg-bg),var(--lg-card)!important;border-color:var(-
 <button data-view=alerts>🔔　Price alerts</button>
 <button data-view=sipCalc>🧮　SIP calculator</button>
 <button data-view=risk>📐　Position size</button>
+<button data-view=blog>📝　Blog</button>
+<button id=tutorialButton aria-haspopup="dialog">🎓　App Tutorial</button>
 <button data-view=feeds>⚙️　Settings</button>
+<button onclick="openPolicy()" aria-haspopup="dialog">📜　Policies &amp; contact</button>
 <button id=downloadAppBtn onclick="drawer(false);downloadModal.showModal()">⬇️　Download the App</button>
-<button data-view=blog>📝　Blog</button><button id=tutorialButton aria-haspopup="dialog">🎓　App Tutorial</button><button onclick="drawer(false);maker.showModal()">❤️　Who made this thing?</button>
-<button onclick="openPolicy()" aria-haspopup="dialog">📜　Policies &amp; contact</button><small id=streamState hidden>Checking connection…</small>
+<button onclick="drawer(false);maker.showModal()">❤️　Who made this thing?</button><small id=streamState hidden>Checking connection…</small>
 </aside>
 <dialog id=tour class=glass aria-labelledby=tourTitle aria-describedby=tourText>
 <section><small id=tourStep></small><button id=tourSkip>Skip tutorial</button></section>
@@ -821,7 +823,7 @@ dialog[open]{background:var(--lg-bg),var(--lg-card)!important;border-color:var(-
 <details><summary>Two stocks, one fair comparison</summary><p>A ₹10 gain on ₹100 is 10%. The same gain on ₹1,000 is only 1%. Compare stocks uses each stock’s own open and matching timestamps. The higher return describes that window only.</p><button onclick="navigate('duel')">Compare stocks</button></details>
 <details><summary>Before connecting your broker</summary><p>Check the broker and token permissions. Use a short-lived read-only token where available and revoke it at the broker when finished. Choose manual entry if you are unsure. Review balances before confirming an import. No order is placed here.</p><button onclick="openPolicy()">Read privacy policy</button></details></div>
 <div id=feeds hidden>
-<div class=preference><h4>Account</h4><p id=accountStatus></p>
+<div class=preference><h4>Account</h4><p id=accountStatus></p><p id=signedInEmail hidden style="font-weight:700;color:var(--text);margin:0 0 8px"></p>
 <form id=signOut hidden method=post action="/auth/logout"><button>Sign out of Opening Bell</button></form>
 <button id=accountPreview onclick="showWelcome()">Account &amp; import options</button>
 <p>Signing out leaves local records on this device. Clear site or app storage to remove them. Back up your records first.</p></div>
@@ -903,6 +905,8 @@ async function syncAccountState(){
   if(!r.ok)return
   const state=await r.json()
   proState={...proState,...state}
+  const emailEl=document.getElementById('signedInEmail')
+  if(emailEl){if(state.signedIn&&state.email){emailEl.textContent='Signed in as: '+state.email;emailEl.hidden=false}else{emailEl.textContent='';emailEl.hidden=true}}
   if(state.welcomeOfferEligible===false)welcome=false
   applyProUi()
  }catch{}

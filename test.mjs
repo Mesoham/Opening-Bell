@@ -604,7 +604,7 @@ assert.match(await (await authReq('/')).text(),/data-account="guest"/)
 const startAuth=await authReq('/auth/google')
 const googleUrl=new URL(startAuth.headers.get('location'))
 assert.equal(googleUrl.origin,'https://accounts.google.com')
-assert.equal(googleUrl.searchParams.get('scope'),'openid')
+assert.equal(googleUrl.searchParams.get('scope'),'openid email')
 assert.equal(googleUrl.searchParams.get('code_challenge_method'),'S256')
 const flowCookie=startAuth.headers.get('set-cookie').split(';')[0]
 assert.equal((await authReq('/auth/callback?state=invalid&code=bad',{headers:{cookie:flowCookie}})).headers.get('location'),'/?login=failed')

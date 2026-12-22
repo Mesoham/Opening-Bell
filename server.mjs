@@ -424,7 +424,7 @@ export default {async fetch(req,env={}){
  }
  if(path==='/auth/logout'){
   if(req.method!=='POST'||req.headers.get('Origin')!==url.origin)return new Response(null,{status:403,headers})
-  return redirect('/',clear,cookie('flow','',0))
+  return redirect('/',clear,cookie('flow','',0),cookie('email','',0))
  }
  if(path.startsWith('/auth/')&&!configured)return new Response('Google sign-in needs configuration.',{status:503,headers})
  if(path==='/auth/google'){
@@ -433,7 +433,7 @@ export default {async fetch(req,env={}){
   const state=crypto.randomUUID(),verifier=crypto.randomUUID()+crypto.randomUUID()
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))
   const challenge=btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
-  const query=new URLSearchParams({client_id:id,redirect_uri:callback,response_type:'code',scope:'openid',prompt:'select_account',state,code_challenge:challenge,code_challenge_method:'S256'})
+  const query=new URLSearchParams({client_id:id,redirect_uri:callback,response_type:'code',scope:'openid email',prompt:'select_account',state,code_challenge:challenge,code_challenge_method:'S256'})
   return redirect('https://accounts.google.com/o/oauth2/v2/auth?'+query,cookie('flow',state+'.'+verifier,600))
  }
  if(path==='/auth/callback'){
@@ -449,10 +449,12 @@ export default {async fetch(req,env={}){
    if(!token)return fail('failed')
    const info=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{redirect:'error',headers:{Authorization:'Bearer '+token}})
    if(!info.ok)return fail('failed')
-   const {sub}=await info.json()
+   const {sub,email}=await info.json()
    if(!sub||typeof sub!=='string')return fail('failed')
    const data=await sign('google:'+sub)+'.'+(Date.now()+28800000)
-   return redirect('/?welcome=1',cookie('session',data+'.'+await sign(data),28800),cookie('flow','',0))
+   const cookiesOut=[cookie('session',data+'.'+await sign(data),28800),cookie('flow','',0)]
+   if(typeof email==='string'&&email.includes('@'))cookiesOut.push(cookie('email',encodeURIComponent(email.slice(0,254)),28800))
+   return redirect('/?welcome=1',...cookiesOut)
   }catch{return fail('failed')}
  }
  let expiry=0,account=configured?'guest':'preview'
@@ -465,6 +467,7 @@ export default {async fetch(req,env={}){
   const proActive=isProActive(entitlement)
   return Response.json({
    account,
+   email:(/^[0-9a-f]{64}$/.test(account)&&cookies[(isHttps?'__Host-ob-':'ob-')+'email'])?decodeURIComponent(cookies[(isHttps?'__Host-ob-':'ob-')+'email']):null,
    signedIn:/^[0-9a-f]{64}$/.test(account),
    preview:account==='preview',
    proActive,
