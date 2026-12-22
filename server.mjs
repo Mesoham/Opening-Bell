@@ -348,6 +348,7 @@ async function handleWebhook(req, env, baseHeaders) {
 }
 
 export default {async fetch(req,env={}){
+ if(typeof process!=='undefined'&&process.env&&(!env||!Object.keys(env).length))env=process.env
  const url=new URL(req.url),path=url.pathname
  const isHttps=url.protocol==='https:'
  const {GOOGLE_CLIENT_ID:id,GOOGLE_CLIENT_SECRET:secret,SESSION_SECRET:key}=env
@@ -446,5 +447,15 @@ export default {async fetch(req,env={}){
  if(path==='/api/billing/webhook')return handleWebhook(req,env,headers)
  if(path==='/api/billing')return handleBilling(req,env,account,headers)
  if(path==='/quotes')return account==='guest'?new Response(null,{status:401,headers}):quoteResponse(url.searchParams.get('s'),fetch)
- return new Response(page.replace('data-expiry="0"','data-expiry="'+expiry+'"').replace('data-account="preview"','data-account="'+account+'"'),{headers:{...headers,'content-type':'text/html;charset=utf-8'}})
+ let htmlBody=typeof page==='string'?page:''
+ if(!htmlBody){
+  try{
+   const fsMod=await import('node:fs')
+   const pathMod=await import('node:path')
+   htmlBody=fsMod.readFileSync(pathMod.join(process.cwd(),'public','index.html'),'utf8')
+  }catch{
+   htmlBody=''
+  }
+ }
+ return new Response(htmlBody.replace('data-expiry="0"','data-expiry="'+expiry+'"').replace('data-account="preview"','data-account="'+account+'"'),{headers:{...headers,'content-type':'text/html;charset=utf-8'}})
 }}
