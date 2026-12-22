@@ -423,7 +423,11 @@ export default {async fetch(req,env={}){
   },{headers})
  }
  if(path==='/auth/logout'){
-  if(req.method!=='POST'||req.headers.get('Origin')!==url.origin)return new Response(null,{status:403,headers})
+  const origin=req.headers.get('Origin')
+  const sameSite=req.headers.get('sec-fetch-site')==='same-origin'
+  const host=req.headers.get('x-forwarded-host')||req.headers.get('host')||url.host
+  const validOrigin=origin===url.origin||origin===`${url.protocol}//${host}`||origin===`https://${host}`
+  if(req.method!=='POST'||(!validOrigin&&!(sameSite&&(!origin||origin==='null'))))return new Response(null,{status:403,headers})
   return redirect('/',clear,cookie('flow','',0),cookie('email','',0))
  }
  if(path.startsWith('/auth/')&&!configured)return new Response('Google sign-in needs configuration.',{status:503,headers})
