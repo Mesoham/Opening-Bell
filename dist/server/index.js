@@ -348,7 +348,7 @@ async function handleWebhook(req, env, baseHeaders) {
 }
 
 export default {async fetch(req,env={}){
- if(typeof process!=='undefined'&&process.env&&(!env||!Object.keys(env).length))env=process.env
+ if(typeof process!=='undefined'&&process.env)env={...process.env,...env}
  const url=new URL(req.url),path=url.pathname
  const isHttps=url.protocol==='https:'
  const {GOOGLE_CLIENT_ID:id,GOOGLE_CLIENT_SECRET:secret,SESSION_SECRET:key}=env
