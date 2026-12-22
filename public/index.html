@@ -2112,6 +2112,7 @@ function plans(){welcome=false;showRates();applyProUi();pay.showModal();pay.scro
 function launchConfetti(){
  if(typeof document==='undefined'||!document.body||matchMedia('(prefers-reduced-motion: reduce)').matches)return
  const colors=['#ffbc68','#ffe4a2','#a9bdff','#72d7b1','#ff9cae','#c084fc']
+ const host=(pay&&pay.open)?pay:document.body
  for(let i=0;i<36;i++){
   const el=document.createElement('span')
   el.className='obConfettiDot'
@@ -2122,7 +2123,7 @@ function launchConfetti(){
   el.style.setProperty('--cx',Math.cos(angle)*dist+'px')
   el.style.setProperty('--cy',(Math.sin(angle)*dist-40)+'px')
   el.style.setProperty('--cr',(Math.random()*720-360)+'deg')
-  document.body.append(el)
+  host.append(el)
   setTimeout(()=>el.remove?.(),1150)
  }
 }
