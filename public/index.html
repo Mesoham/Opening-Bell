@@ -294,6 +294,26 @@ html.drawer-active{overflow:hidden}
 #tourSkip{border:none;background:none;color:var(--soft)}
 #tourNext{background:var(--primary)!important;color:var(--ink)!important;border-color:transparent!important;font-weight:700}
 #tourNext:hover{filter:brightness(1.06)}
+#downloadModal{width:min(460px,calc(100vw - 28px));max-height:90dvh;padding:24px;border-radius:26px;color:var(--text)}
+#downloadModal::backdrop{background:#06091dab;backdrop-filter:blur(9px)}
+#downloadModal .dlHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+#downloadModal .dlTitleWrap{display:flex;align-items:center;gap:12px}
+#downloadModal .dlIcon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#1e3a8a55;border:1px solid #3b82f655;color:#60a5fa;flex:0 0 auto}
+#downloadModal h2{margin:0;font-size:21px;line-height:1.15;letter-spacing:-.02em}
+#downloadModal .dlSub{font-size:12.5px;color:var(--soft);margin-top:3px}
+#downloadModal .dlSafe{background:#064e3b40;border:1px solid #10b9814d;border-radius:16px;padding:15px 16px;margin-bottom:18px}
+#downloadModal .dlSafeTitle{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;color:#10b981;margin:0 0 7px}
+#downloadModal .dlSafe p{margin:0;font-size:12.8px;line-height:1.55;color:var(--text);opacity:.88}
+#downloadModal .dlPrimaryBtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px 18px;border-radius:14px;background:linear-gradient(135deg,#3b5bff,#4f46e5);color:#fff!important;font-weight:700;font-size:14.5px;text-decoration:none;border:0;box-shadow:0 8px 24px #3b5bff40;transition:transform .2s,filter .2s}
+#downloadModal .dlPrimaryBtn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+#downloadModal .dlDivider{height:1px;background:var(--line);margin:20px 0 14px}
+#downloadModal .dlOr{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 12px}
+#downloadModal .dlSteps{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:10px;font-size:12.8px;line-height:1.5;color:var(--soft)}
+#downloadModal .dlSteps p{margin:0}
+#downloadModal .dlSteps strong{color:var(--text)}
+#downloadModal .dlSteps .g{color:#34d399;font-weight:700}
+#downloadModal .dlSteps .b{color:#60a5fa;font-weight:700}
+#downloadModal .dlSteps .p{color:#c084fc;font-weight:700}
 #tourAction{display:block;width:100%;text-align:left;margin:18px 0 24px;color:var(--accent);background:var(--hover)}
 #tourStep{font-weight:650;color:var(--accent)}
 #tourContent svg{height:58px;width:58px;margin:0;color:var(--accent)}
@@ -663,7 +683,7 @@ dialog[open]{background:var(--lg-bg),var(--lg-card)!important;border-color:var(-
 <button data-view=sipCalc>🧮　SIP calculator</button>
 <button data-view=risk>📐　Position size</button>
 <button data-view=feeds>⚙️　Settings</button>
-<button id=downloadAppBtn onclick="window.open('https://github.com/Mesoham/Opening-Bell/releases/latest/download/Opening-Bell.apk','_blank','noopener')">⬇️　Download the App</button>
+<button id=downloadAppBtn onclick="drawer(false);downloadModal.showModal()">⬇️　Download the App</button>
 <button data-view=blog>📝　Blog</button><button id=tutorialButton aria-haspopup="dialog">🎓　App Tutorial</button><button onclick="drawer(false);maker.showModal()">❤️　Who made this thing?</button>
 <button onclick="openPolicy()" aria-haspopup="dialog">📜　Policies &amp; contact</button><small id=streamState hidden>Checking connection…</small>
 </aside>
@@ -673,6 +693,7 @@ dialog[open]{background:var(--lg-bg),var(--lg-card)!important;border-color:var(-
 <div id=tourContent aria-live=polite aria-atomic=true><svg class="bellMark" aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M29 10a3 3 0 0 1 6 0v3M10 47c12-12 0-34 22-34s10 22 22 34Z" fill="currentColor" fill-opacity=".14"/><path d="M26 53q6 9 12 0M22 36l7-7 5 4 8-10M7 26q1-7 6-12M57 26q-1-7-6-12"/></svg><h2 id=tourTitle></h2><p id=tourText></p></div>
 <button id=tourAction></button><section><button id=tourBack>Back</button><button id=tourNext>Next</button></section>
 </dialog>
+<dialog id=downloadModal class=glass aria-labelledby=dlTitle><div class=dlHead><div class=dlTitleWrap><div class=dlIcon aria-hidden=true><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1=12 y1=15 x2=12 y2=3/></svg></div><div><h2 id=dlTitle>Download Opening-Bell.apk</h2><div class=dlSub>Official Android App (Signed &amp; Verified)</div></div></div><button class=roundClose aria-label="Close download modal" onclick="downloadModal.close()"><svg aria-hidden=true width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M5 5L19 19M19 5L5 19"/></svg></button></div><div class=dlSafe><div class=dlSafeTitle><svg aria-hidden=true width=16 height=16 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.2 stroke-linecap=round stroke-linejoin=round><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>100% Safe to Download &amp; Install</span></div><p>Quick heads-up: Android or Chrome might flash a &quot;File might be harmful&quot; warning only because this APK is downloaded directly instead of going through the Play Store toll booth yet. Zero trackers, zero shady stuff — just your market desk in your pocket!</p></div><a class=dlPrimaryBtn href="https://github.com/Mesoham/Opening-Bell/releases/latest/download/Opening-Bell.apk" download="Opening-Bell.apk"><svg aria-hidden=true width=18 height=18 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.2 stroke-linecap=round stroke-linejoin=round><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1=12 y1=15 x2=12 y2=3/></svg><span>Download Opening-Bell.apk</span></a><div class=dlDivider></div><p class=dlOr>Or install directly from browser (no APK needed)</p><div class=dlSteps><p><span class=g>Android (Chrome / Edge):</span> Tap the browser menu (⋮) → <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p><p><span class=b>iPhone / iPad (Safari):</span> Tap the <strong>Share</strong> icon (↑) → <strong>Add to Home Screen</strong>.</p><p><span class=p>Windows / Mac / Linux (Chrome or Edge):</span> Click the <strong>Install</strong> icon in the address bar (or Menu ⋮ → <strong>Install Opening Bell</strong>).</p></div></dialog>
 <dialog id=inbox class=glass aria-labelledby=inboxTitle><section><h2 id=inboxTitle>Notifications</h2><button class=roundClose aria-label="Close notifications" onclick="inbox.close()"><svg aria-hidden=true width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M5 5L19 19M19 5L5 19"/></svg></button></section><small>Last 30 updates this session · No background delivery</small><div id=inboxRows aria-live=polite></div><section><button onclick="inbox.close();navigate('alerts')">Price alerts</button><button id=clearInbox>Clear all</button></section></dialog>
 <dialog id=legalBox class=glass aria-labelledby=legalHeading>
 <section><small class=eyebrow>OPENING BELL · PREVIEW</small><button class=roundClose aria-label="Close policies" onclick="legalBox.close()"><svg aria-hidden=true width=20 height=20 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="M5 5L19 19M19 5L5 19"/></svg></button></section>
