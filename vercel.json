@@ -1,5 +1,10 @@
 {
   "outputDirectory": "public",
+  "functions": {
+    "server.mjs": {
+      "includeFiles": "index.html"
+    }
+  },
   "rewrites": [
     { "source": "/quotes", "destination": "/api/quotes" },
     { "source": "/api/health", "destination": "/api/health" },

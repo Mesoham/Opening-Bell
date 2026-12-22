@@ -451,8 +451,14 @@ export default {async fetch(req,env={}){
  if(!htmlBody){
   try{
    const fsMod=await import('node:fs')
-   const pathMod=await import('node:path')
-   htmlBody=fsMod.readFileSync(pathMod.join(process.cwd(),'public','index.html'),'utf8')
+   const urlMod=await import('node:url')
+   const candidates=[
+    urlMod.fileURLToPath(new URL('./index.html',import.meta.url)),
+    urlMod.fileURLToPath(new URL('./public/index.html',import.meta.url))
+   ]
+   for(const file of candidates){
+    if(fsMod.existsSync(file)){htmlBody=fsMod.readFileSync(file,'utf8');break}
+   }
   }catch{
    htmlBody=''
   }
