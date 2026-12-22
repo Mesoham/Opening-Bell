@@ -82,18 +82,52 @@ function isProActive(entitlement) {
  return Number(entitlement.expiresAt) > Date.now()
 }
 
+function resolveEntitlementsStore(env = {}) {
+ if (env.PRO_ENTITLEMENTS && typeof env.PRO_ENTITLEMENTS.get === 'function' && typeof env.PRO_ENTITLEMENTS.put === 'function') {
+  return env.PRO_ENTITLEMENTS
+ }
+ const url = String(env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL || '').replace(/\/+$/, '')
+ const token = String(env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN || '')
+ if (!url || !token) return null
+ return {
+  async get(key, opts) {
+   const r = await fetch(url + '/get/' + encodeURIComponent(key), {
+    headers: { Authorization: 'Bearer ' + token }
+   })
+   if (!r.ok) return null
+   const data = await r.json()
+   if (data?.result == null) return null
+   if (opts?.type === 'json') {
+    return typeof data.result === 'string' ? JSON.parse(data.result) : data.result
+   }
+   return data.result
+  },
+  async put(key, value) {
+   const body = typeof value === 'string' ? value : JSON.stringify(value)
+   const r = await fetch(url + '/set/' + encodeURIComponent(key), {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'text/plain;charset=utf-8' },
+    body
+   })
+   if (!r.ok) throw new Error('Redis SET failed: ' + r.status)
+  }
+ }
+}
+
 async function readEntitlement(env, account) {
- if (!/^[a-f0-9]{64}$/.test(account) || !env.PRO_ENTITLEMENTS) return null
+ const store = resolveEntitlementsStore(env)
+ if (!/^[a-f0-9]{64}$/.test(account) || !store) return null
  try {
-  return await env.PRO_ENTITLEMENTS.get(account, { type: 'json' })
+  return await store.get(account, { type: 'json' })
  } catch {
   return null
  }
 }
 
 async function writeEntitlement(env, key, value) {
- if (!env.PRO_ENTITLEMENTS || typeof env.PRO_ENTITLEMENTS.put !== 'function') return false
- await env.PRO_ENTITLEMENTS.put(key, JSON.stringify(value))
+ const store = resolveEntitlementsStore(env)
+ if (!store) return false
+ await store.put(key, JSON.stringify(value))
  return true
 }
 
@@ -385,7 +419,7 @@ export default {async fetch(req,env={}){
    billingConfigured:bill.configured,
    billingMode:bill.mode,
    webhookConfigured:bill.webhookConfigured,
-   entitlementsConfigured:Boolean(env.PRO_ENTITLEMENTS)
+   entitlementsConfigured:Boolean(resolveEntitlementsStore(env))
   },{headers})
  }
  if(path==='/auth/logout'){
