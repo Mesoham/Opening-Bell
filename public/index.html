@@ -2757,5 +2757,30 @@ if(typeof window!=='undefined'){
  const skipMotion=lessMotion.checked||matchMedia('(prefers-reduced-motion: reduce)').matches
  setTimeout(finishLaunch,skipMotion?0:2180)
  window.addEventListener('pageshow',e=>{if(e.persisted&&signedIn)location.reload()})
+ // Apple / Laya interactive drag-spring physics for menu drawer & liquid glass pills
+ let dragStartX=0,dragDeltaX=0,draggingRail=false
+ if(rail&&typeof rail.addEventListener==='function'){
+  rail.addEventListener('pointerdown',e=>{
+   if(!menuVisible)return
+   dragStartX=e.clientX;dragDeltaX=0;draggingRail=true
+   if(rail.style)rail.style.transition='none'
+  })
+  window.addEventListener('pointermove',e=>{
+   if(!draggingRail)return
+   dragDeltaX=Math.min(0,e.clientX-dragStartX)
+   if(rail.style)rail.style.transform='translateX('+dragDeltaX+'px)'
+   if(shade?.style)shade.style.opacity=String(Math.max(0.15,1+dragDeltaX/320))
+  })
+  const endDrag=()=>{
+   if(!draggingRail)return
+   draggingRail=false
+   if(rail.style){rail.style.transition='transform .33s cubic-bezier(.32,1.18,.42,1)';rail.style.transform=''}
+   if(shade?.style)shade.style.opacity=''
+   if(dragDeltaX<-80)drawer(false)
+   dragDeltaX=0
+  }
+  window.addEventListener('pointerup',endDrag)
+  window.addEventListener('pointercancel',endDrag)
+ }
 }
 </script></body></html>
