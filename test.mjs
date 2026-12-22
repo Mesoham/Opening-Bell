@@ -553,7 +553,7 @@ sections.forEach((title,i)=>{
  assert.deepEqual(c.legalPages.children.map(p=>p.hidden),sections.map((_,j)=>j!==i))
 })
 console.log('Policy navigation from plans and footer, topic selection and contact passed')
-assert.match(html,/id=topRow><button id=openMenu.*<h1>Opening.*id=theme .*id=refresh/)
+assert.match(html,/id=topRow><button id=openMenu.*<h1[^>]*>Opening.*id=theme .*id=refresh/)
 assert.equal(html.match(/aria-label="Daylight Mode"/g).length,2)
 assert.equal(html.match(/aria-label="Darkside Mode"/g).length,2)
 assert.match(html,/id=goPro .*onclick="plans\(\)"/)
