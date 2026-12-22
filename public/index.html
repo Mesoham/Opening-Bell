@@ -486,13 +486,14 @@ main#home.fullWidth{width:94%;margin-inline:auto;max-width:1440px}
 .duelStats b{font-size:clamp(16px,2vw,24px)}
 #leftStats strong{color:var(--accent)}
 #rightStats strong{color:var(--secondLine)}
-.duelChoices{position:absolute;z-index:7;background:var(--bg);width:min(315px,180%);max-height:236px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0003}
-#rightChoices{right:0}
-.duelChoices button{display:block;width:100%;text-align:left;padding:10px;min-height:44px;border:0;border-radius:8px}
+.duelGrid>div:focus-within{z-index:20}
+.duelChoices{position:absolute;z-index:18;background:var(--bg);width:min(340px,100%);left:0;max-height:236px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0003}
+#rightChoices{left:auto;right:0}
+.duelChoices button{display:block;width:100%;text-align:left;padding:10px 12px;min-height:44px;border:0;border-radius:8px;white-space:normal;word-break:break-word}
 #duelPlot svg{display:block;width:100%;margin:10px 0}
 #duelSummary{color:var(--text);font-weight:600}
 #duelHint{display:block;margin:8px 0}
-@media(max-width:540px){.duelGrid{gap:5px}.duelGrid>div{padding:7px}#duel input,#duel select{font-size:16px;padding:6px}#duel .duelStats small{font-size:11px}#duel .duelChoices button{font-size:13px}}
+@media(max-width:680px){.duelGrid{grid-template-columns:1fr;gap:12px}.duelGrid>div{padding:14px}.duelChoices{position:relative;width:100%;max-width:100%;margin-top:4px;box-shadow:0 8px 20px #0002}#rightChoices{right:auto;left:0}#duel input,#duel select{font-size:16px;padding:10px 12px}#duel .duelStats small{font-size:12px}#duel .duelChoices button{font-size:14px}}
 #home #inboxButton{position:relative;display:grid;place-items:center;min-width:44px;width:44px;height:44px;flex:none;padding:0}
 #bellCount{position:absolute;right:-3px;top:-4px;min-width:18px;padding:2px 4px;border-radius:20px;background:#b02850;color:white;font:700 12px system-ui}
 #inbox{background:var(--bg);width:420px;max-width:94vw;max-height:85dvh;overflow-wrap:anywhere}
