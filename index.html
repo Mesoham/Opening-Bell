@@ -620,10 +620,10 @@ button:not(:disabled){transition:transform .16s cubic-bezier(.22,1,.36,1),box-sh
 button:not(:disabled):not(#stockStar):not(#pageEnd button):hover{transform:translateY(-1.5px);filter:brightness(1.06);box-shadow:0 8px 22px -12px #596de699}
 button:not(:disabled):active{transform:scale(.95)!important;filter:brightness(.95)}
 #home #stockStar:hover{transform:scale(1.16);filter:drop-shadow(0 0 8px var(--accent))}
-#goPro,#proButton,#surprise{position:relative;overflow:hidden}
-#goPro:after,#proButton:after,#surprise:after{content:'';position:absolute;top:-50%;left:-60%;width:45%;height:200%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);pointer-events:none;opacity:0}
-#goPro:hover:after,#proButton:hover:after,#surprise:hover:after{opacity:1;animation:obShimmer .75s ease forwards}
-#goPro:hover,#proButton:hover{transform:translateY(-2px) scale(1.03)!important;box-shadow:0 12px 28px -8px rgba(255,188,104,.75)!important}
+#goPro,#proButton,#surprise,.tiers>div:last-child{position:relative;overflow:hidden}
+#goPro:after,#proButton:after,#surprise:after,.tiers>div:last-child:after{content:'';position:absolute;top:-50%;left:-60%;width:45%;height:200%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);pointer-events:none;opacity:0}
+#goPro:hover:after,#proButton:hover:after,#surprise:hover:after,.tiers>div:last-child:hover:after{opacity:1;animation:obShimmer .75s ease forwards}
+#goPro:hover,#proButton:hover,.tiers>div:last-child:hover{transform:translateY(-2px) scale(1.03)!important;box-shadow:0 12px 28px -8px rgba(255,188,104,.75)!important}
 #surprise:hover{transform:translateY(-2px) scale(1.025)!important;border-color:#ffbc68!important;box-shadow:0 12px 28px -8px rgba(255,188,104,.65)!important}
 @keyframes obShimmer{from{left:-60%}to{left:130%}}
 @keyframes obConfetti{0%{transform:translate(0,0) rotate(0deg) scale(1);opacity:1}100%{transform:translate(var(--cx),var(--cy)) rotate(var(--cr)) scale(.6);opacity:0}}
