@@ -521,7 +521,7 @@ export default {async fetch(req,env={}){
  if(path==='/api/long-verdict')return longHistory(url.searchParams.get('s'),env,account)
  if(path==='/api/billing/webhook')return handleWebhook(req,env,headers)
  if(path==='/api/billing')return handleBilling(req,env,account,headers)
- if(path==='/quotes')return account==='guest'?new Response(null,{status:401,headers}):quoteResponse(url.searchParams.get('s'),fetch)
+ if(path==='/quotes'||path==='/api/quotes')return account==='guest'?new Response(null,{status:401,headers}):quoteResponse(url.searchParams.get('s'),fetch)
  let htmlBody=typeof page==='string'?page:''
  if(!htmlBody){
   try{
