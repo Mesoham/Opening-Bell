@@ -1,4 +1,8 @@
-# Opening Bell
+# Opening Bell v1.0
+
+- **Live Website:** https://opening-bell-one.vercel.app
+- **Android APK (latest release):** https://github.com/Mesoham/Opening-Bell/releases/latest/download/Opening-Bell.apk
+
 Run npm run build and npm test with Node 22+. Use vercel dev for local serverless routes. The separate Sites preview serves the chart worker with checkout disabled.
 The public Yahoo Finance endpoint is best effort. Obtain licensed quotes and review applicable financial research rules before paid distribution. Signals are illustrative and unvalidated.
 For Vercel test checkout set RAZORPAY_KEY_ID (test only), RAZORPAY_KEY_SECRET, MONTHLY_PLAN, QUARTERLY_PLAN and ANNUAL_PLAN in server settings. Use dedicated test plans matching the sample ₹249/month, ₹649/quarter and ₹1,999/year. WELCOME_OFFER_ID must reference a 25% first-invoice test offer. Eligibility and paid access are previews only. No live mode, accounts or paid entitlements. Before launch add persistent customer and subscription records, authenticated checkout, webhook reconciliation, cancellation, rate limiting and access control. Confirm commercial hosting eligibility.
