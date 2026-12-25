@@ -292,6 +292,19 @@ html.drawer-active{overflow:hidden}
 #tour p{font-size:15.5px;color:var(--soft);line-height:1.5}
 #tour button{min-height:44px;padding:10px 15px}
 #tourSkip{border:none;background:none;color:var(--soft)}
+#goPro.isPro,#proButton.isPro{background:linear-gradient(135deg,#0f766e,#10b981,#f59e0b)!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important;box-shadow:0 6px 22px rgba(16,185,129,.45)!important;font-weight:800}
+.extraStockRow{display:flex;gap:8px;align-items:center;margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--glass)}
+.extraStockRow input{flex:1;margin:0!important;min-width:0}
+.extraStockRow select{width:auto!important;margin:0!important;flex:0 0 auto}
+.extraStockRow button{flex:0 0 auto;min-height:40px;padding:0 12px}
+#duel .duelGrid+button{margin-top:10px}
+.extraDuelCard{position:relative;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--lg-bg),var(--lg-card)}
+.extraDuelCard .extraCardHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.extraDuelCard .extraRemove{min-height:30px;padding:2px 10px;font-size:16px;border-radius:99px}
+#proFlexCard{padding:22px 18px;border-radius:20px;text-align:center;border:1px solid rgba(16,185,129,.45);background:linear-gradient(145deg,rgba(16,185,129,.14),rgba(245,158,11,.10));margin:14px 0}
+#proFlexCard h3{margin:6px 0 10px;font-size:21px;letter-spacing:-.02em}
+#proFlexCard p{margin:0 auto 14px;max-width:34ch;color:var(--soft);line-height:1.55;font-size:14.5px}
+#proFlexCard .flexMeta{display:inline-block;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(16,185,129,.18);color:#10b981;margin-bottom:14px}
 #tourNext{background:#2563eb!important;color:#fff!important;border:1px solid #3b82f6!important;font-weight:700;opacity:1!important;visibility:visible!important}
 #tourNext:hover{background:#1d4ed8!important}
 #downloadModal{width:min(460px,calc(100vw - 28px));max-height:90dvh;overflow-y:auto;box-sizing:border-box;padding:20px;border-radius:24px;color:var(--text)}
@@ -490,7 +503,11 @@ main#home.fullWidth{width:94%;margin-inline:auto;max-width:1440px}
 .duelChoices{position:absolute;z-index:18;background:var(--bg);width:min(340px,100%);left:0;max-height:236px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0003}
 #rightChoices{left:auto;right:0}
 .duelChoices button{display:block;width:100%;text-align:left;padding:10px 12px;min-height:44px;border:0;border-radius:8px;white-space:normal;word-break:break-word}
-#duelPlot svg{display:block;width:100%;margin:10px 0}
+#duelPlot svg{display:block;width:100%;min-height:280px;margin:14px 0}
+#duelPeriod{width:auto!important;max-width:225px;font-size:13.5px!important;padding:6px 12px!important;min-height:36px!important;margin:6px 0 8px}
+.duelStats strong{display:block;font-weight:800!important;font-size:14.5px;line-height:1.25;letter-spacing:.01em}
+.duelBullets{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;line-height:1.45;color:var(--soft)}
+.duelBullets strong{color:var(--text);font-size:inherit;letter-spacing:normal;font-weight:700}
 #duelSummary{color:var(--text);font-weight:600}
 #duelHint{display:block;margin:8px 0}
 @media(max-width:680px){.duelGrid{grid-template-columns:1fr;gap:12px}.duelGrid>div{padding:14px}.duelChoices{position:relative;width:100%;max-width:100%;margin-top:4px;box-shadow:0 8px 20px #0002}#rightChoices{right:auto;left:0}#duel input,#duel select{font-size:16px;padding:10px 12px}#duel .duelStats small{font-size:12px}#duel .duelChoices button{font-size:14px}}
@@ -788,7 +805,7 @@ dialog[open]{background:var(--lg-bg),var(--lg-card)!important;border-color:var(-
 <p id=pfProjection aria-live=polite></p><small>Monthly contributions at month-end. Excludes existing balances. Returns are hypothetical.</small></div></details>
 <small>Values may come from different dates. This tool compares allocations, not investment suitability. No trades are placed.</small>
 </div>
-<div id=duel hidden><div class=duelGrid><div><label>Stock 1<input id=leftQuery type=search autocomplete=off placeholder="Name or symbol"></label><div id=leftChoices class=duelChoices hidden></div><select id=leftExchange aria-label="Exchange for stock 1"><option>NSE</option><option>BSE</option></select><div class=duelStats id=leftStats></div></div><div><label>Stock 2<input id=rightQuery type=search autocomplete=off placeholder="Name or symbol"></label><div id=rightChoices class=duelChoices hidden></div><select id=rightExchange aria-label="Exchange for stock 2"><option>NSE</option><option>BSE</option></select><div class=duelStats id=rightStats></div></div></div><button id=compareNowBtn class="button primary" type=button style="width:100%;margin:12px 0 8px" onclick="if(typeof updateDuel==='function')updateDuel();else if(typeof drawDuel==='function')drawDuel();else if(typeof showDuel==='function')showDuel();else if(typeof refreshDuel==='function')refreshDuel();else if(typeof update==='function')update();document.getElementById('duelPlot')?.scrollIntoView({behavior:'smooth',block:'nearest'})">⚖️　Compare stocks</button><small id=duelHint role=status></small><select id=duelPeriod aria-label="Comparison window"><option value=full>Intraday · matching closes</option><option value=opening>First 30 minutes</option></select><p id=duelSummary></p><div id=duelPlot></div><div class=verdict><h4>Comparison verdict</h4><strong id=decision></strong><p id=decisionWhy></p><small>General research guidance. Consider your goals, risk tolerance and costs. You decide whether to buy, hold or sell through your broker.</small></div><small>Change from each stock’s own opening price. Solid line for stock 1, dashed for stock 2. Live quotes above can differ from completed bars. Past performance cannot predict returns.</small></div>
+<div id=duel hidden><div class=duelGrid><div><label>Stock 1<input id=leftQuery type=search autocomplete=off placeholder="Name or symbol"></label><div id=leftChoices class=duelChoices hidden></div><select id=leftExchange aria-label="Exchange for stock 1"><option>NSE</option><option>BSE</option></select><div class=duelStats id=leftStats></div></div><div><label>Stock 2<input id=rightQuery type=search autocomplete=off placeholder="Name or symbol"></label><div id=rightChoices class=duelChoices hidden></div><select id=rightExchange aria-label="Exchange for stock 2"><option>NSE</option><option>BSE</option></select><div class=duelStats id=rightStats></div></div></div><div id=extraDuelStocks class=duelGrid style="margin-top:10px"></div><button id=addCompareStock type=button style="width:100%;margin:8px 0 4px" onclick="addExtraCompareStock()">＋　Add stock to compare <small id=addCompareTag style="opacity:.8">· Pro</small></button><button id=compareNowBtn class="button primary" type=button style="width:100%;margin:8px 0" onclick="if(typeof renderDuel==='function')renderDuel();if(typeof update==='function')update();document.getElementById('duelPlot')?.scrollIntoView({behavior:'smooth',block:'nearest'})">⚖️　Compare stocks</button><small id=duelHint role=status></small><select id=duelPeriod aria-label="Comparison window"><option value=full>Intraday · matching closes</option><option value=opening>First 30 minutes</option></select><p id=duelSummary></p><div id=duelPlot></div><div class=verdict><h4>Comparison verdict</h4><strong id=decision></strong><p id=decisionWhy></p><ul class=duelBullets><li><strong>Window:</strong> Choose <em>Intraday</em> or <em>First 30 minutes</em> above to inspect matched 5-minute closes.</li><li><strong>Performance:</strong> Both stocks are indexed to 0% at the 09:15 IST open for a fair side-by-side comparison.</li><li><strong>Line colors:</strong> Solid blue = Stock 1, dashed orange = Stock 2 (Pro adds Stock 3 in green &amp; Stock 4 in purple).</li></ul><small>General research guidance. Consider your goals, risk tolerance and costs. You decide whether to buy, hold or sell through your broker.</small></div><small>Change from each stock’s own opening price. Solid line for stock 1, dashed for stock 2. Live quotes above can differ from completed bars. Past performance cannot predict returns.</small></div>
 <div id=compare hidden><div id=quotesGrid></div><p id=spread></p><div id=aligned></div><small>Difference = BSE − NSE. Compare timestamps before interpreting the gap.</small></div>
 <div id=movers hidden><button onclick="navigate('manage')">Back to watchlist</button><p>Changes from the 09:15 IST open for the latest watchlist session. Quotes may arrive at different times.</p><section><label>Show <select id=movement><option value=all>All</option><option value=up>Gainers</option><option value=down>Losers</option><option value=missing>Unranked</option></select></label><label><input type=checkbox id=equitiesOnly> Shares only</label></section><p id=breadth></p><div id=ranked></div></div>
 <div id=manage hidden><button onclick="navigate('movers')">View watchlist movers</button><p>Star a stock beside its name to save it here.</p><small id=watchPeriod></small><div id=list hidden></div><section><small id=editStatus role=status></small><button hidden id=undoRemoval>Undo removal</button></section><div id=editor></div></div>
@@ -895,11 +912,113 @@ function applyProUi(){
  if(signInPrompt)signInPrompt.hidden=!(account==='guest'&&proState.authConfigured)
  if(proState.proActive){
   reviewGate.hidden=true;reviewBody.hidden=false
+  if(goPro){goPro.textContent='★ You are a Pro';goPro.classList?.add('isPro')}
+  if(proButton){proButton.textContent='★　You are a Pro · Active';proButton.classList?.add('isPro')}
+  const tag=document.getElementById('addCompareTag')
+  if(tag)tag.textContent='· Unlocked'
+  const threshold={monthly:7,quarterly:20,annual:30}[proState.plan]||30
+  const daysLeft=proState.expiresAt?Math.ceil((proState.expiresAt-Date.now())/86400000):999
+  const showRenewal=daysLeft<=threshold
+  let flex=document.getElementById('proFlexCard')
+  if(!showRenewal){
+   if(!flex&&planCards?.parentElement){
+    flex=document.createElement('div')
+    flex.id='proFlexCard'
+    planCards.parentElement.insertBefore(flex,planCards)
+   }
+   if(flex){
+    const labelPlan=proState.plan?proState.plan[0].toUpperCase()+proState.plan.slice(1):'Pro'
+    const until=proState.expiresAt?new Date(proState.expiresAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''
+    flex.innerHTML='<span class=flexMeta>★ '+labelPlan+' Pro · '+Math.max(0,daysLeft)+' days left</span><h3>Put your wallet away, legend.</h3><p>You already own Opening Bell Pro. Buying it twice won&apos;t make Nifty go up faster — though we admire the enthusiasm.'+(until?' Renewals open up closer to '+until+'.':'')+'</p><button type=button class="button primary" onclick="pay.close()">Back to the markets</button>'
+    flex.hidden=false
+   }
+   if(planCards)planCards.hidden=true
+   if(surprise)surprise.hidden=true
+   if(discountNote)discountNote.hidden=true
+  }else{
+   if(flex)flex.hidden=true
+   if(planCards)planCards.hidden=false
+  }
+ }else{
+  if(goPro){goPro.textContent='✦ Go Pro';goPro.classList?.remove('isPro')}
+  if(proButton){proButton.textContent='✦　Go Pro · View plans';proButton.classList?.remove('isPro')}
+  const tag=document.getElementById('addCompareTag')
+  if(tag)tag.textContent='· Pro'
+  const flex=document.getElementById('proFlexCard')
+  if(flex)flex.hidden=true
+  if(planCards)planCards.hidden=false
  }
  if(feedback&&!proState.billingConfigured&&!proState.proActive){
   feedback.textContent='Preview only. Live purchases are unavailable.'
  }
 }
+function updateAddCompareBtn(){
+ const wrap=document.getElementById('extraDuelStocks')
+ const btn=document.getElementById('addCompareStock')
+ if(!wrap||!btn)return
+ const count=wrap.children.length
+ btn.hidden=count>=2
+}
+function addExtraCompareStock(){
+ if(!proState.proActive){plans();return}
+ const wrap=document.getElementById('extraDuelStocks')
+ if(!wrap||wrap.children.length>=2)return
+ const n=wrap.children.length+3
+ const card=document.createElement('div')
+ const accentColor=n===3?'#10b981':'#c084fc'
+ card.innerHTML='<label>Stock '+n+' <button type=button class=extraRemove aria-label="Remove stock '+n+'" style="float:right;min-height:24px;padding:0 8px;font-size:14px;border-radius:99px">×</button><input id=extraQuery'+n+' type=search autocomplete=off placeholder="Name or symbol"></label><div class=duelChoices hidden></div><select aria-label="Exchange for stock '+n+'"><option>NSE</option><option>BSE</option></select><div class="duelStats extraStats"></div>'
+ const input=card.querySelector('input')
+ const choices=card.querySelector('.duelChoices')
+ const venue=card.querySelector('select')
+ const stats=card.querySelector('.extraStats')
+ const removeBtn=card.querySelector('.extraRemove')
+ removeBtn.onclick=()=>{card.remove();updateAddCompareBtn()}
+ const renderStats=async(sym,dispName)=>{
+  if(!sym){stats.innerHTML='';return}
+  card.dataset.symbol=sym
+  const ex=venue.value
+  const q=typeof quotes!=='undefined'?quotes[sym]:null
+  const dispPrice=q&&typeof price==='function'?price(sym,q.p):'—'
+  const stampTxt=q&&typeof quoteTime==='function'?quoteTime(q):'Tap Compare to refresh'
+  stats.innerHTML='<strong style="color:'+accentColor+'">'+(dispName||sym)+' · '+ex+'</strong><b>'+dispPrice+'</b><small>'+stampTxt+'</small><p>Added to comparison</p>'
+  try{
+   const r=await fetch('/quotes?s='+encodeURIComponent(sym))
+   if(r.ok){
+    const d=await r.json()
+    if(d&&Number.isFinite(d.p)){
+     if(typeof quotes!=='undefined')quotes[sym]=d
+     const pTxt=typeof price==='function'?price(sym,d.p):'₹'+d.p.toFixed(2)
+     const tTxt=typeof quoteTime==='function'?quoteTime(d):'Live quote'
+     stats.innerHTML='<strong style="color:'+accentColor+'">'+(dispName||sym)+' · '+ex+'</strong><b>'+pTxt+'</b><small>'+tTxt+'</small><p>Ready to compare</p>'
+    }
+   }
+  }catch{}
+ }
+ const renderSuggest=()=>{
+  const q=(input.value||'').trim()
+  if(!q||typeof matches!=='function'){choices.hidden=true;choices.replaceChildren();return}
+  const hits=matches(q,venue.value).slice(0,8)
+  choices.replaceChildren()
+  if(!hits.length){choices.hidden=true;return}
+  for(const item of hits){
+   const b=document.createElement('button')
+   b.type='button'
+   const sym=item.symbol||item.s||''
+   const nm=item.name||sym
+   b.textContent=nm+' · '+sym
+   b.onclick=()=>{input.value=nm;choices.hidden=true;choices.replaceChildren();renderStats(sym,nm)}
+   choices.append(b)
+  }
+  choices.hidden=false
+ }
+ input.addEventListener('input',renderSuggest)
+ input.addEventListener('focus',renderSuggest)
+ venue.addEventListener('change',()=>{renderSuggest();if(card.dataset.symbol)renderStats(card.dataset.symbol,input.value)})
+ wrap.append(card)
+ updateAddCompareBtn()
+ input.focus()
+}
+try{applyProUi()}catch{}
 let syncTimer=0,syncBusy=false,syncApplying=false
 function collectSyncData(){
  const out={}
