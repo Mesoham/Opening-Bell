@@ -190,7 +190,7 @@ async function quoteResponse(symbol, requestFeed) {
 
 async function longHistory(symbol,env,account){
  const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}})
- if(!/^[a-f0-9]{64}$/.test(account)||!env.PRO_ENTITLEMENTS)return reply({locked:true},403)
+ if(!/^[a-f0-9]{64}$/.test(account)||!resolveEntitlementsStore(env))return reply({locked:true},403)
  const entitlement=await readEntitlement(env,account)
  if(!isProActive(entitlement))return reply({locked:true},403)
  if(!/^(?:[A-Z0-9&-]{1,24}\.(?:NS|BO)|\^(?:NSEI|NSEBANK|BSESN))$/.test(symbol))return reply({},400)
@@ -238,8 +238,9 @@ async function handleBilling(req, env, account, baseHeaders) {
   }
   const existing = await readEntitlement(env, account)
   let pending = null
-  if (env.PRO_ENTITLEMENTS) {
-   try { pending = await env.PRO_ENTITLEMENTS.get('sub:' + subscriptionId, { type: 'json' }) } catch {}
+  const store = resolveEntitlementsStore(env)
+  if (store) {
+   try { pending = await store.get('sub:' + subscriptionId, { type: 'json' }) } catch {}
   }
   if (pending?.account && pending.account !== account) {
    return json({ error: 'Subscription does not match this account.' }, 403)
@@ -256,7 +257,7 @@ async function handleBilling(req, env, account, baseHeaders) {
    mode: cfg.mode,
    updatedAt: Date.now()
   }
-  if (/^[a-f0-9]{64}$/.test(account) && env.PRO_ENTITLEMENTS) {
+  if (/^[a-f0-9]{64}$/.test(account) && resolveEntitlementsStore(env)) {
    await writeEntitlement(env, account, nextEntitlement)
   }
   return json({ verified: true, proActive: true, plan: activePlan, status: 'active', expiresAt, mode: cfg.mode })
@@ -307,7 +308,7 @@ async function handleBilling(req, env, account, baseHeaders) {
   })
   if (!r.ok) return json({ error: 'Payment provider could not create subscription.' }, 502)
   const created = await r.json()
-  if (/^[a-f0-9]{64}$/.test(account) && created?.id && env.PRO_ENTITLEMENTS) {
+  if (/^[a-f0-9]{64}$/.test(account) && created?.id && resolveEntitlementsStore(env)) {
    await writeEntitlement(env, 'sub:' + created.id, { account, plan, welcome, createdAt: Date.now() })
   }
   return json({ key: cfg.key, id: created.id, plan, mode: cfg.mode, welcomeApplied: welcome })
@@ -336,13 +337,14 @@ async function handleWebhook(req, env, baseHeaders) {
  let account = entity?.notes?.ob_account || ''
  let plan = entity?.notes?.ob_plan || 'monthly'
  let welcome = entity?.notes?.ob_welcome === '1'
- if ((!account || !/^[a-f0-9]{64}$/.test(account)) && env.PRO_ENTITLEMENTS) {
+ const store = resolveEntitlementsStore(env)
+ if ((!account || !/^[a-f0-9]{64}$/.test(account)) && store) {
   try {
-   const mapped = await env.PRO_ENTITLEMENTS.get('sub:' + subId, { type: 'json' })
+   const mapped = await store.get('sub:' + subId, { type: 'json' })
    if (mapped?.account) { account = mapped.account; plan = mapped.plan || plan; welcome = Boolean(mapped.welcome) }
   } catch {}
  }
- if (!/^[a-f0-9]{64}$/.test(account) || !env.PRO_ENTITLEMENTS) return json({ ok: true, unmapped: true })
+ if (!/^[a-f0-9]{64}$/.test(account) || !store) return json({ ok: true, unmapped: true })
 
  const existing = await readEntitlement(env, account)
  const activePlan = PLANS[plan] ? plan : (existing?.plan && PLANS[existing.plan] ? existing.plan : 'monthly')

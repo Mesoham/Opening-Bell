@@ -973,6 +973,7 @@ function addExtraCompareStock(){
  const stats=card.querySelector('.extraStats')
  const removeBtn=card.querySelector('.extraRemove')
  removeBtn.onclick=()=>{card.remove();updateAddCompareBtn()}
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
  const renderStats=async(sym,dispName)=>{
   if(!sym){stats.innerHTML='';return}
   card.dataset.symbol=sym
@@ -980,7 +981,7 @@ function addExtraCompareStock(){
   const q=typeof quotes!=='undefined'?quotes[sym]:null
   const dispPrice=q&&typeof price==='function'?price(sym,q.p):'—'
   const stampTxt=q&&typeof quoteTime==='function'?quoteTime(q):'Tap Compare to refresh'
-  stats.innerHTML='<strong style="color:'+accentColor+'">'+(dispName||sym)+' · '+ex+'</strong><b>'+dispPrice+'</b><small>'+stampTxt+'</small><p>Added to comparison</p>'
+  stats.innerHTML='<strong style="color:'+accentColor+'">'+esc(dispName||sym)+' · '+esc(ex)+'</strong><b>'+esc(dispPrice)+'</b><small>'+esc(stampTxt)+'</small><p>Added to comparison</p>'
   try{
    const r=await fetch('/quotes?s='+encodeURIComponent(sym))
    if(r.ok){
@@ -989,7 +990,7 @@ function addExtraCompareStock(){
      if(typeof quotes!=='undefined')quotes[sym]=d
      const pTxt=typeof price==='function'?price(sym,d.p):'₹'+d.p.toFixed(2)
      const tTxt=typeof quoteTime==='function'?quoteTime(d):'Live quote'
-     stats.innerHTML='<strong style="color:'+accentColor+'">'+(dispName||sym)+' · '+ex+'</strong><b>'+pTxt+'</b><small>'+tTxt+'</small><p>Ready to compare</p>'
+     stats.innerHTML='<strong style="color:'+accentColor+'">'+esc(dispName||sym)+' · '+esc(ex)+'</strong><b>'+esc(pTxt)+'</b><small>'+esc(tTxt)+'</small><p>Ready to compare</p>'
     }
    }
   }catch{}
