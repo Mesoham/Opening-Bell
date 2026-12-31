@@ -604,14 +604,21 @@ label>input,label>select,label>textarea{margin-top:6px}
 #sipChartTip{min-height:1.4em;margin:6px 0 0;font-size:13px;color:var(--accent);font-weight:600}
 @keyframes obViewIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes obPopIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-#home article,#toolsPanel>div:not([hidden]),#overview:not([hidden]){animation:obViewIn .28s cubic-bezier(.22,1,.36,1)}
-dialog[open]{animation:obPopIn .24s cubic-bezier(.22,1,.36,1)}
-.button,#home button,#rail button,.sipStats>div,.tiers>div,.preference,#portfolio .position{transition:transform .18s cubic-bezier(.22,1,.36,1),background-color .22s ease,border-color .22s ease,box-shadow .22s ease}
-.button:active,#home button:active,#rail button:active{transform:scale(.97)}
-.preference:hover,.sipStats>div:hover,.tiers>div:hover,#portfolio .position:hover{border-color:var(--accent);box-shadow:0 12px 28px -16px #596de655;transform:translateY(-1px)}
-#rail{transition:transform .28s cubic-bezier(.22,1,.36,1)}
-#shade:not([hidden]){animation:obFade .2s ease}
+#home article,#toolsPanel>div:not([hidden]),#overview:not([hidden]){animation:layaViewIn .42s var(--spring) both;will-change:transform,opacity}
+dialog[open]{animation:layaPopIn .36s var(--laya-spring) both;will-change:transform,opacity}
+dialog[open]::backdrop{animation:obFade .28s var(--spring) both}
+#suggestions:not([hidden]),.duelChoices:not([hidden]),.tabChoices:not([hidden]){animation:layaDropIn .24s var(--laya-spring) both;transform-origin:top center}
+.button,#home button,#rail button,.sipStats>div,.tiers>div,.preference,#portfolio .position,.duelGrid>div{transition:transform .3s var(--laya-spring),background-color .24s var(--spring),border-color .24s var(--spring),box-shadow .28s var(--spring)}
+.button:active,#home button:active,#rail button:active{transform:scale(.95)}
+.preference:hover,.sipStats>div:hover,.tiers>div:hover,#portfolio .position:hover{border-color:var(--accent);box-shadow:0 14px 34px -16px rgba(89,109,230,.5);transform:translateY(-2px)}
+#rail{transition:transform .38s var(--laya-spring);will-change:transform}
+#rail.open{animation:layaDrawerIn .36s var(--laya-spring) both}
+#shade:not([hidden]){animation:obFade .26s var(--spring) both}
 @keyframes obFade{from{opacity:0}to{opacity:1}}
+@keyframes layaViewIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes layaPopIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.93)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes layaDropIn{from{opacity:0;transform:translate3d(0,-6px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes layaDrawerIn{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
 /* Laya (Apple Music / Liquid Glass) theme layer — exact tokens from Theme.kt & LiquidGlass.kt */
 :root{color-scheme:dark;--bg:#000000;--surface:#0D0D0F;--surface-var:#1C1C1E;--text:#FFFFFF;--soft:#8E8E93;--line:#2C2C2E;--glass-edge:rgba(255,255,255,.14);--glass-tint:rgba(18,18,18,.40);--glass-frost:rgba(255,255,255,.10);--laya-spring:cubic-bezier(.32,1.18,.42,1);--spring:cubic-bezier(.16,1,.3,1);--spring-bounce:var(--laya-spring);--lg-bg:linear-gradient(145deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 36%,rgba(255,255,255,.01) 68%,rgba(255,255,255,.06) 100%);--lg-card:var(--glass-tint);--lg-border:var(--glass-edge);--lg-spec:inset 0 1px 0 rgba(255,255,255,.34),inset 1px 0 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(255,255,255,.05)}
 [data-theme=light]{color-scheme:light;--bg:#FFFFFF;--surface:#F7F7F9;--surface-var:#F2F2F7;--text:#000000;--soft:#6E6E73;--line:#E5E5EA;--glass-edge:rgba(0,0,0,.09);--glass-tint:rgba(250,250,250,.48);--glass-frost:rgba(255,255,255,.78);--lg-bg:linear-gradient(145deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.46) 52%,rgba(240,240,245,.62) 100%);--lg-card:var(--glass-tint);--lg-border:var(--glass-edge);--lg-spec:inset 0 1px 0 rgba(255,255,255,.98),inset 1px 0 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.06),inset -1px 0 0 rgba(0,0,0,.04)}
